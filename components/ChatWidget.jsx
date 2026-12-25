@@ -74,7 +74,7 @@ export default function ChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-[100] sm:bottom-6 sm:right-6" style={{ zIndex: 100 }}>
+    <div className="ade-chat-widget fixed bottom-4 right-4 z-[100] sm:bottom-6 sm:right-6" style={{ zIndex: 100 }}>
       <AnimatePresence>
         {open && (
           <motion.section

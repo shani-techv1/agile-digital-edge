@@ -1,4 +1,4 @@
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, Archivo_Black, Manrope } from "next/font/google";
 import Script from "next/script";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
@@ -18,6 +18,20 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const archivo = Archivo_Black({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-archivo",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
 export const metadata = defaultSiteMetadata;
 
 export default async function FrontendLayout({ children }) {
@@ -25,7 +39,7 @@ export default async function FrontendLayout({ children }) {
   const gaId = gaMeasurementId();
 
   return (
-    <html lang="en">
+    <html lang="en" className={`${archivo.variable} ${manrope.variable}`}>
       <body className={`${jakarta.variable} font-sans antialiased text-white`}>
         <JsonLd data={[organizationSchema(settings || {}), websiteSchema(settings || {})]} />
         <UtmCapture />

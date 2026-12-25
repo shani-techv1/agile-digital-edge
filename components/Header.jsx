@@ -117,13 +117,13 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? "bg-dark-blue/80 backdrop-blur-md shadow-lg py-4" : "bg-transparent py-6"
+      className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? "bg-dark-blue/80 backdrop-blur-md shadow-lg py-4" : "bg-transparent py-5 md:py-6"
         }`}
     >
       <div className="container mx-auto px-6 flex justify-between items-center relative z-50">
         {/* Logo */}
         <Link href="/" className="text-2xl font-bold tracking-tight text-white group">
-          <Image src="/logo/LogoSize.svg" alt="Logo" width={144} height={40} className="h-auto w-36" priority />
+          <Image src="/logo/LogoSize.svg" alt="Logo" width={144} height={40} className="h-auto w-[92px] md:w-36" priority />
         </Link>
 
         {/* Desktop Menu */}
@@ -178,10 +178,12 @@ export default function Header() {
 
         {/* Mobile Toggle */}
         <button
-          className="md:hidden text-white focus:outline-none"
+          className="md:hidden flex h-12 w-12 items-center justify-center rounded-full border border-[#384152] bg-black text-white focus:outline-none"
           onClick={() => setIsOpen(!isOpen)}
+          aria-label="Menu"
+          aria-expanded={isOpen}
         >
-          {isOpen ? <X size={28} /> : <Menu size={28} />}
+          {isOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
       </div>
 
