@@ -2,16 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { track } from "../../lib/analytics";
+import { COUNTRIES } from "../../data/form-options";
+import { track, trackLead } from "../../lib/analytics";
 import { PLATFORMS } from "../../lib/leads/validate";
 import { readStoredUtm } from "../seo/UtmCapture";
-
-const COUNTRIES = [
-  "Australia", "Canada", "United Kingdom", "United States", "India", "New Zealand",
-  "Singapore", "United Arab Emirates", "Germany", "France", "Netherlands", "Ireland",
-  "Sweden", "Norway", "Denmark", "Switzerland", "Spain", "Italy", "Belgium", "Austria",
-  "South Africa", "Japan", "South Korea", "Brazil", "Mexico", "Other",
-];
 
 export default function AuditForm({ submitLabel = "Request the audit" }) {
   const router = useRouter();
@@ -30,10 +24,12 @@ export default function AuditForm({ submitLabel = "Request the audit" }) {
     if (started.current) return;
     started.current = true;
     track("form_start", { form_name: "audit" });
+    track("contact_form_start", { form_type: "audit" });
   }
 
   async function onSubmit(event) {
     event.preventDefault();
+    if (pending) return;
     setPending(true);
     setMessage("");
     setErrors({});
@@ -43,21 +39,30 @@ export default function AuditForm({ submitLabel = "Request the audit" }) {
     payload.formStartedAt = formStartedAt;
     Object.assign(payload, readStoredUtm());
 
-    const response = await fetch("/api/audit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = await response.json().catch(() => ({}));
-    setPending(false);
+    let response;
+    let data = {};
+    try {
+      response = await fetch("/api/audit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      data = await response.json().catch(() => ({}));
+    } catch {
+      // Network failure: handled below as an unsuccessful request.
+    }
 
-    if (!response.ok) {
+    if (!response?.ok) {
+      track("contact_form_error", { form_type: "audit", error_fields: Object.keys(data.errors || {}).join(",") || "request" });
+      setPending(false);
       setErrors(data.errors || {});
-      setMessage(data.message || "Check the form and try again.");
+      setMessage(data.message || "We could not send your request. Check your connection and try again.");
       return;
     }
 
+    // The button stays disabled while the thank-you page loads, which prevents a second submission.
     track("audit_request", { form_name: "audit" });
+    trackLead("audit");
     router.push("/free-ecommerce-audit/thank-you");
   }
 
@@ -89,7 +94,7 @@ export default function AuditForm({ submitLabel = "Request the audit" }) {
         Company website
         <input name="website_hp" tabIndex={-1} autoComplete="off" />
       </label>
-      {message ? <p className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">{message}</p> : null}
+      {message ? <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">{message}</p> : null}
       <button
         type="submit"
         disabled={pending}
@@ -113,7 +118,7 @@ function Field({ label, name, error, ...props }) {
   return (
     <label className="grid gap-2 text-sm">
       <span className="font-medium text-neutral-200">{label}</span>
-      <input name={name} className={controlClass(error)} {...props} />
+      <input name={name} aria-invalid={Boolean(error)} className={controlClass(error)} {...props} />
       {error ? <span className="text-rose-300">{error}</span> : null}
     </label>
   );

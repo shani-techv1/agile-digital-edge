@@ -5,7 +5,7 @@ import { buildMetadata } from "../../../lib/seo";
 export const metadata = buildMetadata({
   title: "Agile Digital Edge Terms & Conditions",
   description:
-    "Terms & Conditions governing use of the Agile Digital Edge website and services.",
+    "Read the terms that apply when you use the Agile Digital Edge website and services, including responsibilities, content, liability and how to contact us.",
   path: "/terms-and-conditions",
 });
 

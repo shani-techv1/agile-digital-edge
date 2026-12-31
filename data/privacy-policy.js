@@ -33,6 +33,7 @@ export const privacyPolicy = {
         "Job title",
         "Country",
         "Project requirements",
+        "Project links, problem descriptions and screenshots you choose to send",
         "Billing information where applicable",
         "Resume/CV and employment history for recruitment",
         "Communications exchanged with us",

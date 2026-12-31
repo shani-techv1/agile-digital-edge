@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import ProductView from "../../../../components/products/ProductView";
 import { productBySlug, products } from "../../../../data/products";
-import { buildMetadata } from "../../../../lib/seo";
+import { buildMetadata, notFoundMetadata } from "../../../../lib/seo";
 
 export function generateStaticParams() {
   return products.map((product) => ({ slug: product.slug }));
@@ -10,10 +10,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const product = productBySlug(slug);
-  if (!product) return {};
+  if (!product) return notFoundMetadata;
   return buildMetadata({
     title: `${product.name} | Agile Digital Edge`,
-    description: product.summary,
+    description: product.seoDescription,
     path: `/products/${product.slug}`,
     image: product.image,
   });

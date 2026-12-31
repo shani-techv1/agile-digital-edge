@@ -6,28 +6,10 @@ import Link from "next/link";
 const ACCENT = "#4C8DF0";
 const HEADLINE = (
   <>
-    Building
-    <br className="ade-hero-br-mobile" /> digital
-    <br />
-    experiences
-    <br className="ade-hero-br-mobile" /> that{" "}
-    <br className="ade-hero-br-desktop" />
-    give
-    <br className="ade-hero-br-mobile" /> you an <span style={{ color: ACCENT }}>edge</span>
+    Web, Mobile App &amp; <span style={{ color: ACCENT }}>AI Development</span> for Growing Businesses and Digital Agencies
   </>
 );
-const HEADLINE_OUTLINE = (
-  <>
-    Building
-    <br className="ade-hero-br-mobile" /> digital
-    <br />
-    experiences
-    <br className="ade-hero-br-mobile" /> that{" "}
-    <br className="ade-hero-br-desktop" />
-    give
-    <br className="ade-hero-br-mobile" /> you an edge
-  </>
-);
+const HEADLINE_OUTLINE = "Web, Mobile App & AI Development for Growing Businesses and Digital Agencies";
 
 export default function Hero() {
   const [pos, setPos] = useState(30);
@@ -104,14 +86,23 @@ export default function Hero() {
           <span>Your product</span>
         </div>
 
-        <p className="ade-hero-copy">We turn ideas into products that convert.</p>
+        <p className="ade-hero-copy">
+          Build custom websites, mobile applications and AI-powered business solutions with a dedicated development
+          team. We work directly with businesses and support digital agencies through dedicated and white-label
+          development partnerships.
+        </p>
 
         <div className="ade-hero-ctas">
-          <Link href="/contact" className="ade-hero-cta ade-hero-cta-primary">
-            Contact us
+          <Link
+            href="/contact"
+            data-cta="book_consultation_click"
+            data-cta-location="hero"
+            className="ade-hero-cta ade-hero-cta-primary"
+          >
+            Discuss Your Project
           </Link>
-          <Link href="/about" className="ade-hero-cta ade-hero-cta-secondary">
-            About Agile
+          <Link href="/work" className="ade-hero-cta ade-hero-cta-secondary">
+            Explore Our Work
           </Link>
         </div>
 

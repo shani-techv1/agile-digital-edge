@@ -9,26 +9,26 @@ gsap.registerPlugin(ScrollTrigger);
 const steps = [
   {
     icon: <Search size={28} />,
-    title: "Understand Your Vision",
-    desc: "We start by understanding your business goals, challenges, and expectations to align our approach with your vision.",
+    title: "Understand the Goal",
+    desc: "We learn what you want to achieve, who will use the result, and what is getting in the way today.",
     color: "bg-blue-500",
   },
   {
     icon: <PenTool size={28} />,
-    title: "Research & Analysis",
-    desc: "Our team analyzes your industry, competitors, and target audience to identify opportunities and define the right direction.",
+    title: "Plan the Scope",
+    desc: "We review your current systems and users, then agree features, milestones, and what is left out.",
     color: "bg-purple-500",
   },
   {
     icon: <Code2 size={28} />,
     title: "Design & Development",
-    desc: "We transform ideas into functional designs and scalable solutions using the latest technologies and best practices.",
+    desc: "We design and build in stages you can open, test, and comment on as the work progresses.",
     color: "bg-green-500",
   },
   {
     icon: <Rocket size={28} />,
     title: "Testing & Delivery",
-    desc: "Before launch, we rigorously test everything to ensure quality, performance, and a smooth final delivery.",
+    desc: "We check functions, layouts, speed, and key user journeys, then plan the release with you.",
     color: "bg-orange-500",
   },
 ];
@@ -37,6 +37,7 @@ export default function Process() {
   const sectionRef = useRef(null);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
       gsap.from(".process-step", {
         scrollTrigger: {
@@ -70,7 +71,7 @@ export default function Process() {
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">Our Working Process</h2>
           <p className="text-gray-400 max-w-2xl mx-auto">
-            A precise, agile workflow designed to deliver excellence at every stage.
+            Four stages, each with something you can review before the next one starts.
           </p>
         </div>
 

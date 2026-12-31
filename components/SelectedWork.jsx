@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { projects } from "../data/projects";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -55,33 +56,11 @@ const TechIcons = {
   ),
 };
 
-const selectedWorks = [
-  {
-    title: "Pharmmaex",
-    category: "Pharmaceuticals",
-    image: "/pharmmaex.jpeg",
-    tech: ["NextJS", "React", "NodeJS"],
-    url: "https://portfolio.agiledigitaledge.dev/case-studies/13"
-  },
-  {
-    title: "Compression",
-    category: "Sport Branding",
-    image: "/compression.jpeg",
-    tech: ["Shopify"],
-    url: "https://portfolio.agiledigitaledge.dev/case-studies/1"
-  },
-  // {
-  //   title: "SundanceYoga",
-  //   category: "Yoga And Healing",
-  //   image: "/sundanceyoga.jpeg",
-  //   tech: ["WordPress", "HTML", "CSS", "JS"],
-  // },
-];
-
-export default function SelectedWork() {
+export default function SelectedWork({ showAllLink = true }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
       // Card Entry Animation
       gsap.from(".work-card", {
@@ -121,24 +100,26 @@ export default function SelectedWork() {
         <div className="flex justify-between items-end mb-16">
           <div>
             <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">Selected Work</h2>
-            <p className="text-gray-400">Highlights from our recent partnerships.</p>
+            <p className="text-gray-400">Client projects and what each website helps its visitors do.</p>
           </div>
-          <Link href="/work" className="hidden md:flex items-center text-primary font-medium hover:text-white transition-colors">
-            View All Projects <ArrowUpRight className="ml-2 w-5 h-5" />
-          </Link>
+          {showAllLink ? (
+            <Link href="/case-studies" className="hidden md:flex items-center text-primary font-medium hover:text-white transition-colors">
+              View All Case Studies <ArrowUpRight className="ml-2 w-5 h-5" />
+            </Link>
+          ) : null}
         </div>
 
         <div className="space-y-12 md:space-y-20">
-          {selectedWorks.map((work, index) => (
+          {projects.map((work, index) => (
             <div
-              key={index}
+              key={work.title}
               className={`work-card flex flex-col ${index % 2 === 1 ? 'md:flex-row-reverse' : 'md:flex-row'} items-center gap-8 md:gap-16`}
             >
               {/* Media Container */}
               <div className="w-full md:w-3/5 aspect-video md:aspect-[16/10] lg:h-[500px] rounded-2xl overflow-hidden relative shadow-2xl overflow-hidden group">
                 <Image
                   src={work.image}
-                  alt={work.title}
+                  alt={work.imageAlt}
                   fill
                   sizes="(min-width: 768px) 60vw, 100vw"
                   className="project-image object-cover object-top"
@@ -165,22 +146,31 @@ export default function SelectedWork() {
                   </div>
                 </div>
                 <p className="text-gray-400 mb-8 leading-relaxed">
-                  A premium digital experience designed to solve complex user problems while engaging customers with immersive visuals and intuitive navigation.
+                  {work.description}
                 </p>
-                <Link href={work.url} className="inline-flex items-center text-white border-b border-primary pb-1 group-hover:text-primary transition-colors">
-                  View Case Study <ArrowUpRight className="ml-2 w-4 h-4" />
-                </Link>
+                {work.caseStudyHref ? (
+                  <Link href={work.caseStudyHref} className="inline-flex items-center text-white border-b border-primary pb-1 hover:text-primary transition-colors">
+                    View Case Study <ArrowUpRight className="ml-2 w-4 h-4" />
+                  </Link>
+                ) : work.liveUrl ? (
+                  <a href={work.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center text-white border-b border-primary pb-1 hover:text-primary transition-colors">
+                    Visit Website <ArrowUpRight aria-hidden="true" className="ml-2 w-4 h-4" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                ) : null}
               </div>
             </div>
           ))}
         </div>
 
 
-        <div className="mt-12 text-center md:hidden">
-          <Link href="/work" className="inline-flex items-center text-primary font-medium hover:text-white transition-colors">
-            View All Projects <ArrowUpRight className="ml-2 w-5 h-5" />
-          </Link>
-        </div>
+        {showAllLink ? (
+          <div className="mt-12 text-center md:hidden">
+            <Link href="/case-studies" className="inline-flex items-center text-primary font-medium hover:text-white transition-colors">
+              View All Case Studies <ArrowUpRight className="ml-2 w-5 h-5" />
+            </Link>
+          </div>
+        ) : null}
       </div>
     </section>
   );

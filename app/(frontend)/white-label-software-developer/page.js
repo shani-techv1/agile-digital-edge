@@ -1,8 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { readStoredUtm } from "../../../components/seo/UtmCapture";
-import { motion, AnimatePresence } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
+import FaqAccordion from "@/components/FaqAccordion";
+import HelpCard from "@/components/graphics/HelpCard";
+import { company } from "@/data/company";
+import { helpCardFor } from "@/data/help-cards";
+import { whiteLabelFaqs } from "@/data/faqs";
+import { COUNTRIES, TEAM_SIZES, WHITE_LABEL_SERVICES } from "@/data/form-options";
+import { projects } from "@/data/projects";
+import WhiteLabelGuide from "@/components/home/WhiteLabelGuide";
+import { track, trackLead } from "@/lib/analytics";
 import {
   Globe,
   Code2,
@@ -54,54 +65,54 @@ const partners = [
   {
     icon: Globe,
     title: "Digital Marketing Agencies",
-    desc: "Need robust backend and web development support for complex client campaigns and platforms.",
+    desc: "Add web, ecommerce, and backend development to your client campaigns without building a new team.",
   },
   {
     icon: Code2,
     title: "Software Companies",
-    desc: "Looking to extend their engineering teams to clear project backlogs and deliver faster.",
+    desc: "Extend your engineering team when the backlog grows or a project needs specialist skills.",
   },
   {
     icon: Briefcase,
     title: "IT Consulting Firms",
-    desc: "Need reliable partners to implement enterprise CMS, CRM, and ERP solutions for their clients.",
+    desc: "Bring in a delivery partner for CMS, CRM, and ERP implementation.",
   },
   {
     icon: Building,
     title: "Enterprises",
-    desc: "Seeking custom platforms and AI integration without the overhead of hiring a massive internal IT department.",
+    desc: "Build custom platforms and AI integrations without recruiting for every role in-house.",
   },
 ];
 
 const reasonsList = [
-  "Expand service offerings instantly without new hires",
-  "Deliver complex software projects faster",
-  "Access experienced enterprise developers",
-  "Reduce development costs significantly",
-  "Maintain complete brand ownership with clients",
-  "Scale up or down based on project demand",
+  "Offer more services without hiring for every role",
+  "Add capacity when project demand increases",
+  "Work directly with developers",
+  "Reduce recruitment and employment overhead",
+  "Keep ownership of your brand and client relationships",
+  "Scale the team up or down as projects change",
 ];
 
 const features = [
   {
     icon: ShieldCheck,
     title: "Brand Ownership",
-    desc: "All work is delivered entirely under your brand — your clients never know about Agile Digital Edge.",
+    desc: "Code, documentation, and deliverables carry your brand. We do not contact your clients unless you ask us to.",
   },
   {
     icon: Users,
     title: "Dedicated Teams",
-    desc: "Developers work exclusively on your projects with full dedication and context.",
+    desc: "Choose dedicated developers who learn your projects, standards, and tools.",
   },
   {
     icon: MessageSquare,
     title: "Transparent Process",
-    desc: "Clear communication, agile workflows, and real-time project visibility at all times.",
+    desc: "Agreed updates, shared project tracking, and a clear point of contact.",
   },
   {
     icon: TrendingUp,
     title: "Scalable Capacity",
-    desc: "Instantly scale team size up or down based on your project pipeline and requirements.",
+    desc: "Adjust the team size as your project pipeline changes.",
   },
 ];
 
@@ -109,37 +120,37 @@ const services = [
   {
     icon: FolderOpen,
     title: "White Label CMS Development",
-    desc: "Enterprise CMS implementation, migration, customization, and performance optimization.",
-    tags: ["Optimizely", "Sanity"],
+    desc: "CMS implementation, migration, customization, and performance improvements.",
+    tags: ["WordPress", "Optimizely", "Sanity"],
   },
   {
     icon: Handshake,
     title: "White Label CRM Development",
-    desc: "Advanced CRM solutions including Salesforce customization, CRM integrations, and custom builds.",
+    desc: "CRM work including Salesforce customization, CRM integrations, and custom builds.",
     tags: ["Salesforce", "Custom CRM", "Analytics"],
   },
   {
     icon: Code2,
     title: "White Label Custom Software",
-    desc: "Scalable enterprise software, SaaS applications, workflow automation, and business platforms.",
+    desc: "SaaS applications, workflow automation, customer portals, and internal business tools.",
     tags: ["SaaS", "Automation", "Portals"],
   },
   {
     icon: AppWindow,
     title: "Web Application Development",
-    desc: "Modern web platforms using .NET Core, React, Next.js, Angular — fast, secure, and built to scale.",
+    desc: "Web platforms built with .NET Core, React, Next.js, and Angular.",
     tags: [".NET Core", "ReactJS", "Next.js"],
   },
   {
     icon: Wand2,
     title: "White Label AI Solutions",
-    desc: "Custom AI chatbots, AI-powered applications, intelligent automation tools, and AI agents.",
+    desc: "Custom AI chatbots, AI-powered features, automation tools, and AI agents.",
     tags: ["AI Chatbots", "AI Agents", "Automation"],
   },
   {
     icon: Layers,
     title: "Headless CMS Development",
-    desc: "Modern API-driven content platforms delivering omnichannel experiences across web and mobile.",
+    desc: "API-driven content platforms that serve your website, app, and other channels.",
     tags: ["Headless", "Sanity", "Contentful"],
   },
 ];
@@ -230,7 +241,7 @@ const techStack = [
     icon: FileCode2,
     color: "from-orange-500 to-rose-500",
     text: "text-orange-400",
-    tech: ["Shopify Apps", "WordPress", "Optimizely", "Sanity"],
+    tech: ["Shopify", "BigCommerce", "WooCommerce", "WordPress"],
   },
   {
     title: "CRM & ERP",
@@ -253,31 +264,31 @@ const processSteps = [
     icon: ClipboardList,
     step: "1",
     title: "Requirement Discussion",
-    desc: "Agile Digital Edge understands your technical requirements, project scope, and delivery timeline.",
+    desc: "We review your technical requirements, project scope, and delivery timeline.",
   },
   {
     icon: UserPlus,
     step: "2",
     title: "Dedicated Team Setup",
-    desc: "Experienced developers are carefully selected and assigned based on your project needs.",
+    desc: "We assign developers based on the skills your project needs.",
   },
   {
     icon: PlayCircle,
     step: "3",
     title: "Agile Development",
-    desc: "Agile Digital Edge's engineers work within your development processes, tools, and communication channels.",
+    desc: "Our developers work within your processes, tools, and communication channels.",
   },
   {
     icon: PackageCheck,
     step: "4",
     title: "White Label Delivery",
-    desc: "All code, documentation, and deliverables are provided entirely under your brand identity.",
+    desc: "Code, documentation, and deliverables are provided under your brand.",
   },
   {
     icon: HeadphonesIcon,
     step: "5",
     title: "Ongoing Support",
-    desc: "Continuous improvements, maintenance releases, and feature development as you grow.",
+    desc: "Maintenance, improvements, and new features can continue after launch.",
   },
 ];
 
@@ -288,7 +299,7 @@ const engagementModels = [
     desc: "Hire one or more developers working exclusively on your projects.",
     features: [
       "Full-time resource",
-      "Works in your timezone",
+      "Agreed timezone overlap",
       "Integrates with team",
       "Monthly model",
     ],
@@ -298,7 +309,7 @@ const engagementModels = [
   {
     icon: Users2,
     title: "Dedicated Team",
-    desc: "Scale with a complete offshore engineering team — developers, QA, and lead.",
+    desc: "A complete offshore engineering team with developers, QA, and a technical lead.",
     features: [
       "Full engineering squad",
       "Scrum workflow",
@@ -323,41 +334,37 @@ const engagementModels = [
   },
 ];
 
-const faqs = [
-  {
-    q: "What is white label software development?",
-    a: "White label software development is a partnership model where Agile Digital Edge builds the software and you sell it entirely under your agency's brand. Your clients interact only with you, and you maintain complete ownership of the client relationship.",
-  },
-  {
-    q: "Why do digital agencies use offshore white label development partners?",
-    a: "Agencies partner with Agile Digital Edge to scale development capacity instantly without the massive overhead of hiring local in-house talent. It allows them to access specialized enterprise developers, heavily increase profit margins, and deliver complex projects much faster.",
-  },
-  {
-    q: "Can your developers collaborate directly with our internal team?",
-    a: "Absolutely. Agile Digital Edge's developers seamlessly integrate into your existing workflows, natively using your internal communication tools (Slack, Teams, etc.), version control systems, and agile tracking processes.",
-  },
-  {
-    q: "How do agencies maintain strict client confidentiality in white label partnerships?",
-    a: "Agile Digital Edge operates under an ironclad Non-Disclosure Agreement (NDA). If desired, our developers will use your agency's email addresses (@yourdomain.com), appear as your direct employees in any required client meetings, and maintain absolute stealth.",
-  },
+const capabilities = [
+  { label: "Ecommerce", stack: "Shopify, BigCommerce, WooCommerce" },
+  { label: "Shopify Apps", stack: "Shopify CLI, GraphQL, Node.js" },
+  { label: "Web Applications", stack: "Next.js, React, Node.js, .NET Core" },
+  { label: "CMS and CRM", stack: "WordPress, Sanity, Salesforce, HubSpot" },
+  { label: "AI Solutions", stack: "Chatbots, AI agents, automation" },
+  { label: "Cloud and DevOps", stack: "AWS, Azure, Docker" },
 ];
 
+const EMPTY_FORM = {
+  name: "",
+  email: "",
+  company: "",
+  country: "",
+  teamSize: "",
+  services: [],
+  message: "",
+  website_hp: "",
+};
+
 export default function WhiteLabelSoftwareDeveloper() {
-  const [openFaq, setOpenFaq] = useState(0);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    company: "",
-    country: "",
-    teamSize: "",
-    services: [],
-    message: "",
-  });
-  const [status, setStatus] = useState({
-    loading: false,
-    success: false,
-    error: false,
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState({ loading: false, type: "", message: "" });
+
+  const started = useRef(false);
+  const markStart = () => {
+    if (started.current) return;
+    started.current = true;
+    track("contact_form_start", { form_type: "white_label" });
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -375,58 +382,57 @@ export default function WhiteLabelSoftwareDeveloper() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setStatus({ loading: true, success: false, error: false });
+    if (status.loading) return;
+    setStatus({ loading: true, type: "", message: "" });
+    setErrors({});
 
     try {
       const response = await fetch("/api/white-label-form", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          company: formData.company,
-          country: formData.country,
-          teamSize: formData.teamSize,
-          services: formData.services.join(", "),
-          message: formData.message,
-          ...readStoredUtm(),
-        }),
+        body: JSON.stringify({ ...formData, ...readStoredUtm() }),
       });
+      const data = await response.json().catch(() => ({}));
 
       if (response.ok) {
-        setStatus({ loading: false, success: true, error: false });
-        setFormData({
-          name: "",
-          email: "",
-          company: "",
-          country: "",
-          teamSize: "",
-          services: [],
-          message: "",
+        track("contact_submission", { form_name: "white_label" });
+        trackLead("white_label", "White Label Development");
+        setFormData(EMPTY_FORM);
+        setStatus({
+          loading: false,
+          type: "success",
+          message: "Thank you. Your enquiry has been sent, and we will reply by email.",
         });
-        setTimeout(
-          () => setStatus((prev) => ({ ...prev, success: false })),
-          5000,
-        );
-      } else {
-        throw new Error("Failed to send email");
+        return;
       }
-    } catch (error) {
-      console.error(error);
-      setStatus({ loading: false, success: false, error: true });
-      setTimeout(() => setStatus((prev) => ({ ...prev, error: false })), 5000);
+
+      setErrors(data.errors || {});
+      track("contact_form_error", { form_type: "white_label", error_fields: Object.keys(data.errors || {}).join(",") || "request" });
+      setStatus({
+        loading: false,
+        type: "error",
+        message: data.message || "We could not send your enquiry. Please try again.",
+      });
+    } catch {
+      track("contact_form_error", { form_type: "white_label", error_fields: "request" });
+      setStatus({
+        loading: false,
+        type: "error",
+        message: `We could not send your enquiry. Check your connection, or email ${company.email}.`,
+      });
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#080808] text-slate-100 selection:bg-emerald-500/30 overflow-hidden">
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen bg-[#080808] text-slate-100 selection:bg-emerald-500/30 overflow-clip">
       <div className="relative z-10">
         {/* --- HERO SECTION --- */}
         <section className="relative pt-24 pb-20 lg:pt-36 lg:pb-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-[90vh] flex flex-col justify-center">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-12 items-center">
             {/* Left Content */}
             <motion.div
-              initial={{ opacity: 0, x: -40 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, ease: "easeOut" }}
               className="lg:col-span-5 space-y-8 relative z-10"
@@ -441,22 +447,21 @@ export default function WhiteLabelSoftwareDeveloper() {
                 </span>
               </div>
 
-              <h1 className="text-4xl sm:text-4xl lg:text-6xl font-black tracking-tighter leading-[1.1]">
-                Scale With <br />
+              <h1 className="text-4xl lg:text-5xl xl:text-6xl font-black tracking-tighter leading-[1.1]">
+                White Label{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-400 to-blue-500 xl:leading-[1.2]">
-                  Agile Digital Edge
-                </span>
-                <br />
-                In Stealth.
+                  Web and Software Development
+                </span>{" "}
+                for Agencies
               </h1>
 
               <p className="text-base sm:text-lg text-slate-400 leading-relaxed max-w-xl font-medium">
-                The trusted offshore development partner for elite digital
-                agencies. Agile Digital Edge builds complex{" "}
+                Add an offshore development team to your agency. We build{" "}
                 <strong className="text-white">
-                  CMS, CRM, Website, Mobile apps, Shopify apps and AI apps
+                  ecommerce stores, Shopify apps, websites, mobile apps, and
+                  custom software
                 </strong>{" "}
-                entirely under your brand. No overhead. Infinite scale.
+                that you deliver under your own brand.
               </p>
 
               <div className="flex flex-col sm:flex-row items-center gap-4 pt-4">
@@ -485,7 +490,7 @@ export default function WhiteLabelSoftwareDeveloper() {
 
               {/* Badges/Tags underneath */}
               <div className="flex flex-wrap items-center gap-3 pt-6 border-t border-white/10 mt-6">
-                {["US • UK • UAE", "Enterprise CMS", "AI Solutions"].map(
+                {["NDA available", "Delivered under your brand", "Project or dedicated team"].map(
                   (badge, i) => (
                     <div
                       key={i}
@@ -501,12 +506,12 @@ export default function WhiteLabelSoftwareDeveloper() {
 
             {/* Right Innovation Graphic */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={false}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1, delay: 0.2 }}
               className="lg:col-span-7 relative perspective-1000 h-full flex items-center justify-center mt-12 lg:mt-0"
             >
-              <div className="relative w-full max-w-2xl aspect-square md:aspect-[4/3] flex items-center justify-center max-sm:scale-[0.85]">
+              <div className="relative w-full max-w-2xl sm:aspect-square md:aspect-[4/3] flex items-center justify-center">
                 {/* Back glowing orb */}
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-to-br from-emerald-500/10 via-blue-500/10 to-purple-500/10 rounded-full blur-[80px] z-0 pointer-events-none"></div>
 
@@ -518,109 +523,30 @@ export default function WhiteLabelSoftwareDeveloper() {
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}
-                  className="absolute z-20 w-[95%] sm:w-[85%] bg-[#080808]/60 backdrop-blur-2xl border border-white/15 rounded-3xl p-6 md:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.8)] overflow-hidden"
+                  className="relative sm:absolute z-20 w-full sm:w-[85%] bg-[#080808]/60 backdrop-blur-2xl border border-white/15 rounded-3xl p-6 md:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.8)] overflow-hidden"
                 >
                   {/* Glossy top highlight */}
                   <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"></div>
 
                   <div className="flex justify-between items-center mb-8">
-                    <h3 className="text-xl font-bold flex items-center gap-3 text-white tracking-tight">
+                    <h2 className="text-xl font-bold flex items-center gap-3 text-white tracking-tight">
                       <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center border border-emerald-500/30">
                         <Bot className="w-5 h-5 text-emerald-400" />
                       </div>
-                      Stealth Delivery Engine
-                    </h3>
-                    <div className="flex gap-2">
-                      <span className="px-2 py-1 rounded bg-white/10 text-[10px] font-bold text-white tracking-wider border border-white/5">
-                        LIVE
-                      </span>
-                      <div className="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20">
-                        <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></div>
-                      </div>
-                    </div>
+                      What We Build for Agencies
+                    </h2>
                   </div>
 
-                  <div className="space-y-5">
-                    {[
-                      {
-                        label: "AI & Autonomous Agents",
-                        pct: "98%",
-                        stroke: "from-blue-400 to-purple-500",
-                      },
-                      {
-                        label: "Next.js / React Ecosystem",
-                        pct: "95%",
-                        stroke: "from-cyan-400 to-emerald-400",
-                      },
-                      {
-                        label: "Wordpress / WooCommerce Ecosystem",
-                        pct: "95%",
-                        stroke: "from-cyan-400 to-emerald-400",
-                      },
-                      {
-                        label: "Shopify App Development",
-                        pct: "95%",
-                        stroke: "from-green-400 to-red-400",
-                      },
-                      {
-                        label: "Enterprise CMS & CRM",
-                        pct: "90%",
-                        stroke: "from-orange-400 to-rose-400",
-                      },
-                      {
-                        label: "Cloud & DevOps",
-                        pct: "85%",
-                        stroke: "from-fuchsia-400 to-violet-500",
-                      },
-                    ].map((item, i) => (
-                      <div key={i} className="relative group/bar">
-                        <div className="flex justify-between text-xs mb-1.5 font-bold uppercase tracking-wider">
-                          <span className="text-slate-300 group-hover/bar:text-white transition-colors">
-                            {item.label}
-                          </span>
-                          <span className="text-transparent bg-clip-text bg-gradient-to-r group-hover/bar:from-white group-hover/bar:to-white transition-colors">
-                            {item.pct}
-                          </span>
-                        </div>
-                        <div className="h-2 w-full bg-slate-800/80 rounded-full overflow-hidden border border-white/5">
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: item.pct }}
-                            transition={{
-                              duration: 1.5,
-                              delay: 1 + i * 0.2,
-                              ease: "easeOut",
-                            }}
-                            className={`h-full bg-gradient-to-r ${item.stroke} rounded-full relative overflow-hidden`}
-                          >
-                            <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent)] -translate-x-[100%] animate-[shimmer_2s_infinite]"></div>
-                          </motion.div>
-                        </div>
+                  <dl className="grid gap-3 sm:grid-cols-2">
+                    {capabilities.map((item) => (
+                      <div key={item.label} className="rounded-xl border border-white/10 bg-white/5 p-4">
+                        <dt className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                          {item.label}
+                        </dt>
+                        <dd className="mt-1.5 text-sm text-slate-200">{item.stack}</dd>
                       </div>
                     ))}
-                  </div>
-
-                  {/* Sub cards overlay */}
-                  <div className="grid grid-cols-3 gap-3 mt-8 pt-6 border-t border-white/10">
-                    <div className="bg-gradient-to-br from-white/5 to-white/0 rounded-xl p-3 border border-white/5 text-center">
-                      <div className="text-2xl font-black text-white">400+</div>
-                      <div className="text-[10px] text-slate-400 mt-1 uppercase tracking-widest font-black">
-                        Apps built
-                      </div>
-                    </div>
-                    <div className="bg-gradient-to-br from-white/5 to-white/0 rounded-xl p-3 border border-white/5 text-center">
-                      <div className="text-2xl font-black text-white">40+</div>
-                      <div className="text-[10px] text-slate-400 mt-1 uppercase tracking-widest font-black">
-                        Engineers
-                      </div>
-                    </div>
-                    <div className="bg-gradient-to-br from-white/5 to-white/0 rounded-xl p-3 border border-white/5 text-center flex flex-col justify-center items-center">
-                      <ShieldCheck className="w-6 h-6 text-emerald-400 mb-1" />
-                      <div className="text-[10px] text-slate-400 uppercase tracking-widest font-black">
-                        100% NDA
-                      </div>
-                    </div>
-                  </div>
+                  </dl>
                 </motion.div>
 
                 {/* Floating Labels / Tech Tabs */}
@@ -632,7 +558,7 @@ export default function WhiteLabelSoftwareDeveloper() {
                     ease: "easeInOut",
                     delay: 0.5,
                   }}
-                  className="absolute -top-6 left-2 sm:-left-4 lg:-left-6 max-sm:scale-75 origin-top-left bg-[#111]/90 backdrop-blur-xl border border-white/10 p-3 lg:p-4 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-30 flex items-center gap-3"
+                  className="absolute -top-6 left-2 sm:-left-4 lg:-left-6 origin-top-left bg-[#111]/90 backdrop-blur-xl border border-white/10 p-3 lg:p-4 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-30 hidden sm:flex items-center gap-3"
                 >
                   <div className="w-10 h-10 rounded-xl bg-orange-500/20 flex flex-col items-center justify-center border border-orange-500/30">
                     <FileCode2 className="w-5 h-5 text-orange-400" />
@@ -642,7 +568,7 @@ export default function WhiteLabelSoftwareDeveloper() {
                       CMS Stack
                     </div>
                     <div className="text-sm text-white font-black leading-none">
-                      Wordpress
+                      WordPress
                     </div>
                   </div>
                 </motion.div>
@@ -655,7 +581,7 @@ export default function WhiteLabelSoftwareDeveloper() {
                     ease: "easeInOut",
                     delay: 1.5,
                   }}
-                  className="absolute -bottom-2 sm:-bottom-6 right-2 sm:-right-4 lg:-right-8 max-sm:scale-75 origin-bottom-right bg-[#111]/90 backdrop-blur-xl border border-white/10 p-3 lg:p-4 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-30 flex items-center gap-3"
+                  className="absolute -bottom-2 sm:-bottom-6 right-2 sm:-right-4 lg:-right-8 origin-bottom-right bg-[#111]/90 backdrop-blur-xl border border-white/10 p-3 lg:p-4 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-30 hidden sm:flex items-center gap-3"
                 >
                   <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex flex-col items-center justify-center border border-cyan-500/30">
                     <AppWindow className="w-5 h-5 text-cyan-400" />
@@ -678,7 +604,7 @@ export default function WhiteLabelSoftwareDeveloper() {
                     ease: "easeInOut",
                     delay: 2,
                   }}
-                  className="absolute -bottom-6 sm:-bottom-14 left-2 sm:left-6 lg:left-16 max-sm:scale-75 origin-bottom-left bg-gradient-to-br from-rose-500/20 to-orange-500/20 backdrop-blur-xl border border-rose-500/30 px-5 py-2.5 rounded-full shadow-lg z-10 flex items-center gap-2"
+                  className="absolute -bottom-6 sm:-bottom-14 left-2 sm:left-6 lg:left-16 origin-bottom-left bg-gradient-to-br from-rose-500/20 to-orange-500/20 backdrop-blur-xl border border-rose-500/30 px-5 py-2.5 rounded-full shadow-lg z-10 hidden sm:flex items-center gap-2"
                 >
                   <Network className="w-4 h-4 text-rose-400" />
                   <span className="text-sm font-bold text-white tracking-wide">
@@ -735,6 +661,8 @@ export default function WhiteLabelSoftwareDeveloper() {
           </div>
         </section>
 
+        <WhiteLabelGuide />
+
         {/* --- ELITE 'WHO WE PARTNER WITH' --- */}
         <section className="py-24 lg:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/5 relative z-10 overflow-hidden">
           <div className="absolute top-0 right-0 w-full h-[600px] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-500/10 via-transparent to-transparent pointer-events-none z-0"></div>
@@ -746,7 +674,7 @@ export default function WhiteLabelSoftwareDeveloper() {
               viewport={{ once: true }}
               className="inline-block px-5 py-2 rounded-full border border-blue-500/30 bg-blue-500/10 text-blue-400 text-xs font-black tracking-widest uppercase mb-6 shadow-[0_0_30px_rgba(59,130,246,0.2)]"
             >
-              Strategic Alliances
+              Who We Work With
             </motion.span>
             <motion.h2
               initial={{ opacity: 0, y: 10 }}
@@ -757,7 +685,7 @@ export default function WhiteLabelSoftwareDeveloper() {
             >
               Built for <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 drop-shadow-lg">
-                Industry Leaders
+                Agencies and Software Teams
               </span>
             </motion.h2>
             <motion.p
@@ -767,9 +695,8 @@ export default function WhiteLabelSoftwareDeveloper() {
               transition={{ delay: 0.2 }}
               className="text-slate-400 max-w-2xl mx-auto text-lg md:text-xl font-medium"
             >
-              Strategic alliances that empower growth and technical excellence.
-              Agile Digital Edge provides the elite, silent engine behind your
-              most ambitious client projects.
+              We work with businesses that need extra development capacity, from
+              marketing agencies to in-house product teams.
             </motion.p>
           </div>
 
@@ -860,7 +787,7 @@ export default function WhiteLabelSoftwareDeveloper() {
                     <span
                       className={`px-4 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 ${theme.text} group-hover:border-current ${theme.inner} transition-all duration-500 select-none`}
                     >
-                      Alliance Tier One
+                      White Label Partner
                     </span>
                     <div className="ml-auto w-10 h-10 rounded-2xl border border-white/10 flex flex-col justify-center items-center text-slate-500 group-hover:border-current group-hover:text-white bg-[#111] transition-all duration-500 shadow-lg">
                       <ArrowRight className="w-4 h-4 group-hover:-translate-y-px group-hover:translate-x-px transition-transform" />
@@ -891,7 +818,7 @@ export default function WhiteLabelSoftwareDeveloper() {
               transition={{ delay: 0.1 }}
               className="text-5xl md:text-6xl lg:text-7xl font-black mb-8 tracking-tighter"
             >
-              Why Elite Agencies <br className="hidden md:block" />
+              Why Agencies <br className="hidden md:block" />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-rose-400 to-fuchsia-500 drop-shadow-lg">
                 Choose Agile Digital Edge
               </span>
@@ -904,9 +831,8 @@ export default function WhiteLabelSoftwareDeveloper() {
               transition={{ delay: 0.2 }}
               className="text-slate-300 text-lg md:text-xl leading-relaxed max-w-3xl mx-auto"
             >
-              Expand technical capabilities without inflating operational costs.
-              A reliable agile partner allows you to deliver sophisticated
-              platforms while you focus purely on growth.
+              Take on more technical work while you stay focused on clients,
+              strategy, and growth. We handle development in the background.
             </motion.p>
           </div>
 
@@ -1029,7 +955,7 @@ export default function WhiteLabelSoftwareDeveloper() {
               viewport={{ once: true }}
               className="inline-block px-5 py-2 rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-400 text-xs font-bold tracking-widest uppercase mb-6 shadow-[0_0_30px_rgba(217,70,239,0.2)]"
             >
-              Enterprise Capabilities
+              Services
             </motion.span>
             <motion.h2
               initial={{ opacity: 0, y: 20 }}
@@ -1038,9 +964,9 @@ export default function WhiteLabelSoftwareDeveloper() {
               transition={{ delay: 0.1 }}
               className="text-4xl md:text-5xl lg:text-7xl font-black mb-6 tracking-tighter"
             >
-              Our Engineering <br />
+              White Label <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-rose-500 to-fuchsia-600 drop-shadow-lg">
-                Arsenal
+                Development Services
               </span>
             </motion.h2>
             <motion.p
@@ -1050,8 +976,8 @@ export default function WhiteLabelSoftwareDeveloper() {
               transition={{ delay: 0.2 }}
               className="text-slate-300 text-lg md:text-xl leading-relaxed max-w-2xl mx-auto"
             >
-              Comprehensive software development expertise delivered flawlessly,
-              silently, and entirely under your brand identity.
+              Development services your agency can offer under its own brand, from a
+              single website to an ongoing product roadmap.
             </motion.p>
           </div>
 
@@ -1267,9 +1193,9 @@ export default function WhiteLabelSoftwareDeveloper() {
               TECHNOLOGY STACK
             </motion.span>
             <motion.h2 className="text-4xl md:text-5xl lg:text-7xl font-black mb-6 tracking-tighter">
-              Enterprise{" "}
+              Technologies{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">
-                Expertise
+                We Use
               </span>
             </motion.h2>
           </div>
@@ -1335,7 +1261,7 @@ export default function WhiteLabelSoftwareDeveloper() {
               OUR PROCESS
             </motion.span>
             <motion.h2 className="text-4xl md:text-5xl lg:text-7xl font-black mb-6 tracking-tighter">
-              How Agile Digital Edge's <br />
+              How the <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-orange-400 drop-shadow-lg">
                 Partnership Works
               </span>
@@ -1419,8 +1345,8 @@ export default function WhiteLabelSoftwareDeveloper() {
               </span>
             </motion.h2>
             <p className="text-slate-400 text-lg md:text-xl font-medium">
-              Choose the collaboration model that fits your agency's exact
-              needs.
+              Choose the collaboration model that fits your agency and
+              project.
             </p>
           </div>
 
@@ -1432,7 +1358,7 @@ export default function WhiteLabelSoftwareDeveloper() {
               >
                 {model.popular && (
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-fuchsia-600 to-violet-600 text-white text-[10px] font-black tracking-widest uppercase px-6 py-2 rounded-full shadow-lg z-20">
-                    Most Popular
+                    Recommended
                   </div>
                 )}
 
@@ -1469,12 +1395,37 @@ export default function WhiteLabelSoftwareDeveloper() {
                   ))}
                 </ul>
 
-                <button
+                <a
+                  href="#partnership-application"
                   className={`w-full py-5 rounded-2xl font-black text-sm uppercase tracking-widest flex justify-center items-center gap-3 transition-all mt-auto ${model.popular ? "bg-gradient-to-r from-fuchsia-600 to-violet-600 text-white hover:shadow-[0_0_30px_rgba(217,70,239,0.5)] hover:scale-[1.03]" : "bg-[#111] border border-white/10 text-white hover:bg-white/10 hover:border-white/20"}`}
                 >
                   {model.cta} <ArrowRight className="w-5 h-5" />
-                </button>
+                </a>
               </motion.div>
+            ))}
+          </div>
+        </section>
+
+        {/* --- SELECTED PROJECTS --- */}
+        <section className="py-24 lg:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/5 relative z-10">
+          <div className="text-center mb-16 max-w-3xl mx-auto">
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tighter mb-6">Selected Projects</h2>
+            <p className="text-slate-400 text-lg">
+              Two websites from our portfolio. White label work is confidential and is only shared with the partner&apos;s permission.
+            </p>
+          </div>
+          <div className="grid gap-8 md:grid-cols-2">
+            {projects.map((project) => (
+              <article key={project.title} className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#050505]">
+                <div className="relative aspect-[16/10]">
+                  <Image src={project.image} alt={project.imageAlt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-top" />
+                </div>
+                <div className="p-8">
+                  <p className="text-sm font-bold uppercase tracking-wider text-emerald-400">{project.category}</p>
+                  <h3 className="mt-2 text-2xl font-black text-white">{project.title}</h3>
+                  <p className="mt-4 leading-relaxed text-slate-400">{project.description}</p>
+                </div>
+              </article>
             ))}
           </div>
         </section>
@@ -1482,7 +1433,7 @@ export default function WhiteLabelSoftwareDeveloper() {
         {/* --- PREMIUM FAQ SECTION --- */}
         <section className="py-24 lg:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/5 relative z-10">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-start">
-            <div className="lg:col-span-5 relative z-10">
+            <div className="lg:sticky lg:top-32 lg:col-span-5 lg:self-start relative z-10">
               <motion.span className="text-cyan-400 font-bold tracking-widest text-sm uppercase mb-4 block">
                 FAQ
               </motion.span>
@@ -1493,45 +1444,14 @@ export default function WhiteLabelSoftwareDeveloper() {
                 </span>
               </motion.h2>
               <p className="text-slate-400 text-lg leading-relaxed mb-8">
-                Everything you need to know about Agile Digital Edge's elite
-                white label development partnership model, stealth practices,
-                and engineering capabilities.
+                Answers to common questions about white label partnerships,
+                confidentiality, ecommerce platforms, and store costs.
               </p>
+              <HelpCard {...helpCardFor("white-label-software-developer", "Agency partnerships")} label="Apply to Partner" href="#partnership-application" location="white_label_faq" />
             </div>
 
-            <div className="lg:col-span-7 space-y-4">
-              {faqs.map((faq, i) => (
-                <div
-                  key={i}
-                  className={`bg-[#050505] border rounded-2xl overflow-hidden transition-all duration-300 ${openFaq === i ? "border-cyan-500/50 shadow-[0_0_30px_rgba(34,211,238,0.15)]" : "border-white/5 hover:border-white/10"}`}
-                >
-                  <button
-                    onClick={() => setOpenFaq(openFaq === i ? -1 : i)}
-                    className="w-full text-left px-6 py-5 flex items-center justify-between font-bold text-lg text-white group"
-                  >
-                    <span className="group-hover:text-cyan-400 transition-colors pr-4">
-                      {faq.q}
-                    </span>
-                    <ChevronDown
-                      className={`w-5 h-5 text-slate-500 transition-transform duration-300 ${openFaq === i ? "rotate-180 text-cyan-400" : ""}`}
-                    />
-                  </button>
-                  <AnimatePresence>
-                    {openFaq === i && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <div className="px-6 pb-6 text-slate-400 leading-relaxed font-medium">
-                          {faq.a}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              ))}
+            <div className="lg:col-span-7">
+              <FaqAccordion faqs={whiteLabelFaqs} tone="cyan" defaultOpen={0} />
             </div>
           </div>
         </section>
@@ -1562,17 +1482,16 @@ export default function WhiteLabelSoftwareDeveloper() {
                 </h2>
 
                 <p className="text-slate-400 text-lg mb-10 leading-relaxed">
-                  Partner with experienced offshore developers to fundamentally
-                  scale your agency's capabilities. Deliver monumental projects,
-                  grow profit margins, and maintain complete brand ownership.
+                  Tell us about your agency and the project. We will reply by email
+                  with questions or a suggested way to work together.
                 </p>
 
                 <ul className="space-y-4 mb-12">
                   {[
-                    "Deliver high-end projects without hiring overhead",
-                    "Exponentially increase agency profit margins",
-                    "Access enterprise CMS & custom software experts",
-                    "100% Dedicated offshore development teams",
+                    "Add development capacity without hiring overhead",
+                    "Keep your brand and client relationships",
+                    "Ecommerce, CMS, and custom software skills",
+                    "Project-based or dedicated offshore teams",
                   ].map((item, i) => (
                     <li
                       key={i}
@@ -1588,36 +1507,34 @@ export default function WhiteLabelSoftwareDeveloper() {
 
                 <div className="space-y-4 mb-10">
                   <a
-                    href="mailto:hello@agiledigitaledge.com"
+                    href={`mailto:${company.email}`}
                     className="flex items-center gap-4 text-slate-400 hover:text-white transition-colors group"
                   >
                     <div className="w-12 h-12 rounded-xl bg-[#111] border border-white/10 flex items-center justify-center text-blue-400 group-hover:bg-blue-500/10 group-hover:border-blue-500/30 transition-all">
                       <Mail className="w-5 h-5" />
                     </div>
                     <span className="font-bold">
-                      hello@agiledigitaledge.com
+                      {company.email}
                     </span>
                   </a>
                   <a
-                    href="tel:+918810227237"
+                    href={company.phoneHref}
                     className="flex items-center gap-4 text-slate-400 hover:text-white transition-colors group"
                   >
                     <div className="w-12 h-12 rounded-xl bg-[#111] border border-white/10 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500/10 group-hover:border-emerald-500/30 transition-all">
                       <Phone className="w-5 h-5" />
                     </div>
-                    <span className="font-bold">+1 (561) 327-7682</span>
+                    <span className="font-bold">{company.phoneDisplay}</span>
                   </a>
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-4">
-                  <button className="flex-1 bg-white/5 border border-white/10 hover:border-blue-500/50 hover:bg-blue-500/10 font-bold text-white py-4 rounded-xl transition-all flex justify-center items-center gap-2">
-                    <Calendar className="w-4 h-4 text-blue-400" /> Schedule a
-                    Call
-                  </button>
-                  <button className="flex-1 bg-white/5 border border-white/10 hover:border-emerald-500/50 hover:bg-emerald-500/10 font-bold text-white py-4 rounded-xl transition-all flex justify-center items-center gap-2">
-                    <MessageSquare className="w-4 h-4 text-emerald-400" />{" "}
-                    WhatsApp
-                  </button>
+                  <Link href="/contact#service=white-label" data-cta="book_consultation_click" data-cta-location="white_label_form" className="flex-1 bg-white/5 border border-white/10 hover:border-blue-500/50 hover:bg-blue-500/10 font-bold text-white py-4 px-4 rounded-xl transition-all flex justify-center items-center gap-2">
+                    <Calendar className="w-4 h-4 text-blue-400" aria-hidden="true" /> Request a Call
+                  </Link>
+                  <Link href="/case-studies" className="flex-1 bg-white/5 border border-white/10 hover:border-emerald-500/50 hover:bg-emerald-500/10 font-bold text-white py-4 px-4 rounded-xl transition-all flex justify-center items-center gap-2">
+                    <FolderOpen className="w-4 h-4 text-emerald-400" aria-hidden="true" /> Case Studies
+                  </Link>
                 </div>
               </div>
 
@@ -1634,153 +1551,167 @@ export default function WhiteLabelSoftwareDeveloper() {
                   <form
                     className="space-y-6 relative z-10"
                     onSubmit={handleSubmit}
+                    onFocusCapture={markStart}
+                    noValidate
                   >
                     <div className="grid md:grid-cols-2 gap-6">
                       <div className="space-y-2">
-                        <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
+                        <label htmlFor="wl-name" className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
                           Full Name *
                         </label>
                         <input
                           type="text"
                           name="name"
+                          id="wl-name"
+                          aria-invalid={Boolean(errors.name)}
+                          aria-describedby={errors.name ? "wl-name-error" : undefined}
                           value={formData.name}
                           onChange={handleInputChange}
                           required
-                          placeholder="John Doe"
+                          autoComplete="name"
+                          placeholder="Your full name"
                           className="w-full mt-1 bg-[#111] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3.5 text-white placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all font-medium"
                         />
+                        <FieldError id="wl-name-error" message={errors.name} />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
+                        <label htmlFor="wl-email" className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
                           Work Email *
                         </label>
                         <input
                           type="email"
                           name="email"
+                          id="wl-email"
+                          aria-invalid={Boolean(errors.email)}
+                          aria-describedby={errors.email ? "wl-email-error" : undefined}
                           value={formData.email}
                           onChange={handleInputChange}
                           required
-                          placeholder="john@agency.com"
+                          autoComplete="email"
+                          placeholder="you@youragency.com"
                           className="w-full mt-1 bg-[#111] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3.5 text-white placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all font-medium"
                         />
+                        <FieldError id="wl-email-error" message={errors.email} />
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
+                      <label htmlFor="wl-company" className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
                         Company Name *
                       </label>
                       <input
                         type="text"
                         name="company"
+                        id="wl-company"
+                        aria-invalid={Boolean(errors.company)}
+                        aria-describedby={errors.company ? "wl-company-error" : undefined}
                         value={formData.company}
                         onChange={handleInputChange}
                         required
-                        placeholder="Your Digital Agency"
+                        autoComplete="organization"
+                        placeholder="Your agency name"
                         className="w-full mt-1 bg-[#111] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3.5 text-white placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all font-medium"
                       />
+                        <FieldError id="wl-company-error" message={errors.company} />
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-6">
                       <div className="space-y-2 relative">
-                        <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
+                        <label htmlFor="wl-country" className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
                           Country
                         </label>
                         <div className="relative mt-1">
                           <select
                             name="country"
+                            id="wl-country"
+                            aria-invalid={Boolean(errors.country)}
+                            aria-describedby={errors.country ? "wl-country-error" : undefined}
                             value={formData.country}
                             onChange={handleInputChange}
                             className="w-full bg-[#111] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3.5 text-white placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all font-medium appearance-none"
                           >
                             <option value="">Select Country</option>
-                            <option value="United States">United States</option>
-                            <option value="United Kingdom">
-                              United Kingdom
-                            </option>
-                            <option value="UAE">Middle East (UAE)</option>
-                            <option value="Australia">Australia</option>
-                            <option value="Other">Other region</option>
+                            {COUNTRIES.map((country) => (
+                              <option key={country} value={country}>{country}</option>
+                            ))}
                           </select>
                           <ChevronDown className="w-4 h-4 text-slate-500 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>
+                        <FieldError id="wl-country-error" message={errors.country} />
                       </div>
                       <div className="space-y-2 relative">
-                        <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
+                        <label htmlFor="wl-teamSize" className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
                           Estimated Team Size
                         </label>
                         <div className="relative mt-1">
                           <select
                             name="teamSize"
+                            id="wl-teamSize"
+                            aria-invalid={Boolean(errors.teamSize)}
+                            aria-describedby={errors.teamSize ? "wl-teamSize-error" : undefined}
                             value={formData.teamSize}
                             onChange={handleInputChange}
                             className="w-full bg-[#111] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3.5 text-white placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all font-medium appearance-none"
                           >
                             <option value="">Select Size</option>
-                            <option value="1-2 Developers">
-                              1-2 Developers
-                            </option>
-                            <option value="3-5 Developers">
-                              3-5 Developers
-                            </option>
-                            <option value="6-10 Developers">
-                              6-10 Developers
-                            </option>
-                            <option value="10+ Dedicated Team">
-                              10+ Dedicated Team
-                            </option>
+                            {TEAM_SIZES.map((size) => (
+                              <option key={size} value={size}>{size}</option>
+                            ))}
                           </select>
                           <ChevronDown className="w-4 h-4 text-slate-500 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>
+                        <FieldError id="wl-teamSize-error" message={errors.teamSize} />
                       </div>
                     </div>
 
-                    <div className="space-y-3">
-                      <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
-                        Services Interested In
-                      </label>
+                    <fieldset className="space-y-3">
+                      <legend className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
+                        Services Interested In (optional, select all that apply)
+                      </legend>
                       <div className="flex flex-wrap gap-2 mt-1">
-                        {[
-                          "CMS Development",
-                          "CRM / ERP",
-                          "Custom Web Apps",
-                          "Web Apps",
-                          "Shopify Apps",
-                          "React / Next.js",
-                          "AI Agents & Chatbots",
-                          "Dedicated Offshore Team",
-                        ].map((tag, i) => (
-                          <div
-                            key={i}
-                            onClick={() => toggleService(tag)}
-                            className={`px-4 py-2 rounded-xl border text-[10px] font-black cursor-pointer transition-all uppercase tracking-wider select-none ${
-                              formData.services.includes(tag)
-                                ? "bg-blue-500 border-blue-400 text-white shadow-[0_0_15px_rgba(59,130,246,0.5)]"
-                                : "bg-[#111] border-white/10 text-slate-400 hover:border-blue-500/50 hover:bg-blue-500/10 hover:text-blue-400"
-                            }`}
-                          >
-                            {tag}
-                          </div>
-                        ))}
+                        {WHITE_LABEL_SERVICES.map((service) => {
+                          const selected = formData.services.includes(service);
+                          return (
+                            <button
+                              key={service}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => toggleService(service)}
+                              className={`px-4 py-2.5 rounded-xl border text-[11px] font-black transition-all uppercase tracking-wider ${
+                                selected
+                                  ? "bg-blue-600 border-blue-400 text-white shadow-[0_0_15px_rgba(59,130,246,0.5)]"
+                                  : "bg-[#111] border-white/10 text-slate-300 hover:border-blue-500/50 hover:bg-blue-500/10 hover:text-blue-400"
+                              }`}
+                            >
+                              {service}
+                            </button>
+                          );
+                        })}
                       </div>
-                    </div>
+                      <FieldError id="wl-services-error" message={errors.services} />
+                    </fieldset>
 
                     <div className="space-y-2">
-                      <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
-                        Project Details / Message
+                      <label htmlFor="wl-message" className="text-[11px] font-black text-slate-400 uppercase tracking-widest pl-1">
+                        Project Details *
                       </label>
                       <textarea
                         name="message"
+                        id="wl-message"
+                        aria-invalid={Boolean(errors.message)}
+                        aria-describedby={errors.message ? "wl-message-error" : undefined}
                         value={formData.message}
                         onChange={handleInputChange}
                         required
                         placeholder="Tell us about your project scale, timeline, and partnership requirements..."
                         className="w-full mt-1 bg-[#111] border border-white/10 focus:border-blue-500 rounded-xl px-4 py-3.5 text-white placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all font-medium resize-none shadow-sm"
                       ></textarea>
+                        <FieldError id="wl-message-error" message={errors.message} />
                     </div>
 
                     <div className="pt-4 border-t border-white/10">
                       <button
+                        type="submit"
                         disabled={status.loading}
                         className={`w-full py-5 rounded-2xl font-black text-sm uppercase tracking-widest flex justify-center items-center gap-3 transition-all ${
                           status.loading
@@ -1793,29 +1724,23 @@ export default function WhiteLabelSoftwareDeveloper() {
                       </button>
                     </div>
 
-                    <AnimatePresence>
-                      {status.success && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0 }}
-                          className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400 text-sm font-bold text-center"
-                        >
-                          Inquiry sent successfully! We will contact you
-                          shortly.
-                        </motion.div>
-                      )}
-                      {status.error && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0 }}
-                          className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-400 text-sm font-bold text-center"
-                        >
-                          Error sending inquiry. Please try again.
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    <label className="absolute left-[-9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+                      Company website
+                      <input name="website_hp" value={formData.website_hp} onChange={handleInputChange} tabIndex={-1} autoComplete="off" />
+                    </label>
+
+                    {status.message ? (
+                      <p
+                        role={status.type === "success" ? "status" : "alert"}
+                        className={`p-4 border rounded-xl text-sm font-bold text-center ${
+                          status.type === "success"
+                            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                            : "bg-rose-500/10 border-rose-500/30 text-rose-400"
+                        }`}
+                      >
+                        {status.message}
+                      </p>
+                    ) : null}
                   </form>
                 </div>
               </div>
@@ -1824,5 +1749,15 @@ export default function WhiteLabelSoftwareDeveloper() {
         </section>
       </div>
     </div>
+    </MotionConfig>
+  );
+}
+
+function FieldError({ id, message }) {
+  if (!message) return null;
+  return (
+    <p id={id} className="text-sm text-rose-400">
+      {message}
+    </p>
   );
 }

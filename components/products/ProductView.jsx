@@ -133,7 +133,7 @@ export default function ProductView({ product }) {
                     </li>
                   ))}
                 </ul>
-                <Link className="select" href={`/contact?product=${product.slug}&plan=${encodeURIComponent(plan.name)}`}>
+                <Link className="select" href={"/contact"}>
                   Select
                 </Link>
               </article>

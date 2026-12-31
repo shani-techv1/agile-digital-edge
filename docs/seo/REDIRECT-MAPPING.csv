@@ -1,0 +1,14 @@
+﻿Old URL,New URL,Redirect Status,Reason,Validation Status
+https://www.agiledigitaledge.com/*,https://agiledigitaledge.com/*,"301, already configured",One host for all pages,Passed locally (301 to https://agiledigitaledge.com/services)
+https://agiledigitaledge.com/blogs,https://blog.agiledigitaledge.com,"301, already configured",Old placeholder index replaced by the blog,Passed locally (301 to https://blog.agiledigitaledge.com/)
+https://agiledigitaledge.com/blogs/*,https://blog.agiledigitaledge.com/*,"301, already configured",Old blog paths,Passed locally (301 to https://blog.agiledigitaledge.com/services)
+https://agiledigitaledge.com/services/branding,https://agiledigitaledge.com/services/brand-strategy,"301, already configured",Same service,Passed locally (301 to /services/brand-strategy)
+https://agiledigitaledge.com/success-stories,https://agiledigitaledge.com/case-studies,"301, already configured",Section renamed,Passed locally (301 to /case-studies)
+https://agiledigitaledge.com/success-stories/1,https://agiledigitaledge.com/case-studies/luxe-apparel,"301, already configured",Same case study,Passed locally (301 to /case-studies/luxe-apparel)
+https://agiledigitaledge.com/success-stories/2,https://agiledigitaledge.com/case-studies/techstream,"301, already configured",Same case study,Passed locally (301 to /case-studies/techstream)
+https://agiledigitaledge.com/success-stories/3,https://agiledigitaledge.com/case-studies/glow-beauty,"301, already configured",Same case study,Passed locally (301 to /case-studies/glow-beauty)
+https://agiledigitaledge.com/success-stories/4,https://agiledigitaledge.com/case-studies/payflow,"301, already configured",Same case study,Passed locally (301 to /case-studies/payflow)
+https://agiledigitaledge.com/success-stories/5,https://agiledigitaledge.com/case-studies/datadash,"301, already configured",Same case study,Passed locally (301 to /case-studies/datadash)
+https://blog.agiledigitaledge.com/why-is-my-shopify-cart-drawer/,None,"404, keep unless the article is restored","Deleted post, 1 click and 2 impressions in the period. No equivalent article exists",Live check returned 404
+https://blog.agiledigitaledge.com/why-is-my-shopify/,None,"404, keep unless the article is restored","Deleted post, 3 impressions. No equivalent article exists",Live check returned 404
+https://blog.agiledigitaledge.com/why-is-my-react/,None,"404, keep unless the article is restored","Deleted post, 4 impressions. No equivalent article exists",Live check returned 404

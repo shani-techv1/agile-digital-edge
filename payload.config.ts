@@ -11,6 +11,7 @@ import { LandingPages } from "./collections/LandingPages";
 import { Industries } from "./collections/Industries";
 import { CaseStudies } from "./collections/CaseStudies";
 import { Leads } from "./collections/Leads";
+import { RescueScreenshots } from "./collections/RescueScreenshots";
 import { AuditPage, IndustriesHub, SiteSettings, SolutionsHub } from "./globals/SiteGlobals";
 import { seedContent } from "./lib/seed";
 
@@ -31,7 +32,7 @@ export default buildConfig({
       providers: ["/components/admin/PasswordVisibility#PasswordVisibilityProvider"],
     },
   },
-  collections: [Users, Media, LandingPages, Industries, CaseStudies, Leads],
+  collections: [Users, Media, LandingPages, Industries, CaseStudies, Leads, RescueScreenshots],
   globals: [SiteSettings, SolutionsHub, IndustriesHub, AuditPage],
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {

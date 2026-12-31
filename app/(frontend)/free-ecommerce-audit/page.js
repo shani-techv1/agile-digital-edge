@@ -1,10 +1,11 @@
 import { Gauge, Layers, ShoppingBag } from "lucide-react";
 import Breadcrumbs from "../../../components/seo/Breadcrumbs";
 import JsonLd from "../../../components/seo/JsonLd";
+import AuditGuide from "../../../components/audit/AuditGuide";
 import AuditForm from "../../../components/audit/AuditForm";
 import { readGlobal } from "../../../lib/content";
 import { metadataFromDoc } from "../../../lib/seo";
-import { breadcrumbSchema } from "../../../lib/schema";
+import { breadcrumbSchema, webPageSchema } from "../../../lib/schema";
 
 export const revalidate = 60;
 
@@ -14,6 +15,10 @@ const fallback = {
     "Tell us about the store, the platform, and what needs to change. We review the request and reply with a practical next step for Shopify, BigCommerce, WooCommerce, or a migration.",
   submitLabel: "Request the audit",
 };
+
+const title = "Free Ecommerce Audit for Online Stores | Agile Digital Edge";
+const description =
+  "Request a free ecommerce audit for Shopify, BigCommerce or WooCommerce. We review speed, product pages, checkout and platform fit, then reply by email.";
 
 const reviews = [
   {
@@ -39,8 +44,8 @@ export async function generateMetadata() {
   const global = await readGlobal("auditPage");
   return metadataFromDoc(global, {
     path: "/free-ecommerce-audit",
-    fallbackTitle: "Free Ecommerce Audit | Agile Digital Edge",
-    fallbackDescription: fallback.intro,
+    fallbackTitle: title,
+    fallbackDescription: description,
   });
 }
 
@@ -53,7 +58,7 @@ export default async function FreeAuditPage() {
 
   return (
     <article className="relative overflow-hidden bg-black text-white">
-      <JsonLd data={breadcrumbSchema(crumbs)} />
+      <JsonLd data={[webPageSchema({ name: title, description, path: "/free-ecommerce-audit" }), breadcrumbSchema(crumbs)]} />
       <div className="pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full bg-primary/25 blur-3xl" />
       <div className="pointer-events-none absolute right-0 top-0 h-[28rem] w-[28rem] rounded-full bg-secondary/15 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-accent-blue/10 blur-3xl" />
@@ -103,6 +108,7 @@ export default async function FreeAuditPage() {
           </div>
         </div>
       </div>
+      <AuditGuide />
     </article>
   );
 }

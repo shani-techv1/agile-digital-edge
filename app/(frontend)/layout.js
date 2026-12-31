@@ -11,6 +11,9 @@ import { gaMeasurementId } from "../../lib/analytics";
 import { defaultSiteMetadata } from "../../lib/seo";
 import { organizationSchema, websiteSchema } from "../../lib/schema";
 import { readGlobal } from "../../lib/content";
+import { getHubAvailability } from "../../lib/hubs";
+import { navGroups } from "../../data/nav-menu";
+import { marketLinks } from "../../data/site-pages";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -34,13 +37,19 @@ const manrope = Manrope({
 
 export const metadata = defaultSiteMetadata;
 
+// Lets static pages pick up navigation changes even if an on-demand refresh is missed.
+export const revalidate = 3600;
+
 export default async function FrontendLayout({ children }) {
-  const settings = await readGlobal("siteSettings");
+  const [settings, hubs] = await Promise.all([readGlobal("siteSettings"), getHubAvailability()]);
   const gaId = gaMeasurementId();
 
   return (
     <html lang="en" className={`${archivo.variable} ${manrope.variable}`}>
       <body className={`${jakarta.variable} font-sans antialiased text-white`}>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[1000] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-black">
+          Skip to content
+        </a>
         <JsonLd data={[organizationSchema(settings || {}), websiteSchema(settings || {})]} />
         <UtmCapture />
         <TrackClicks />
@@ -54,7 +63,7 @@ export default async function FrontendLayout({ children }) {
         ) : null}
         <Script
           id="microsoft-clarity"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `(function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -63,9 +72,9 @@ export default async function FrontendLayout({ children }) {
     })(window, document, "clarity", "script", "ypuu1ef5yj");`,
           }}
         />
-        <Header />
-        <main>{children}</main>
-        <Footer />
+        <Header hubs={hubs} serviceGroups={navGroups} />
+        <main id="main" tabIndex={-1} className="outline-none">{children}</main>
+        <Footer hubs={hubs} markets={marketLinks} />
         <ChatWidget />
       </body>
     </html>

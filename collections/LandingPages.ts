@@ -9,12 +9,14 @@ export const RESERVED_SLUGS = new Set([
   "admin",
   "api",
   "about",
+  "ai-project-rescue",
   "blogs",
   "case-studies",
   "contact",
   "free-ecommerce-audit",
   "industries",
   "ppc-packages",
+  "products",
   "privacy-policy",
   "seo-packages",
   "services",
@@ -23,30 +25,37 @@ export const RESERVED_SLUGS = new Set([
   "success-stories",
   "terms-and-conditions",
   "web-packages",
+  "white-label-development-australia",
+  "white-label-development-uk",
+  "white-label-development-usa",
   "white-label-software-developer",
   "why-agile",
   "work",
 ]);
 
+// Topics already covered by a page in the code. A second page would compete with it in search.
+export const COVERED_SLUGS: Record<string, string> = {
+  "shopify-development": "/services/shopify-development",
+  "shopify-app-development": "/services/shopify-app",
+  "bigcommerce-development": "/services/bigcommerce-development",
+  "woocommerce-development": "/services/woocommerce-development",
+  "white-label-development": "/white-label-software-developer",
+  "white-label-wordpress-development": "/services/white-label-wordpress-development",
+  "hire-dedicated-developers": "/services/hire-dedicated-developers",
+};
+
 export const INTENDED_SLUGS = [
-  "shopify-development",
   "shopify-plus-development",
   "shopify-website-redesign",
   "shopify-speed-optimization",
   "shopify-custom-development",
-  "shopify-app-development",
   "shopify-maintenance-support",
-  "bigcommerce-development",
-  "woocommerce-development",
   "shopify-migration",
   "bigcommerce-migration",
   "woocommerce-migration",
   "shopify-development-australia",
-  "white-label-development",
   "white-label-shopify-development",
-  "white-label-wordpress-development",
   "agency-development-partner",
-  "hire-dedicated-developers",
 ];
 
 function pointArray(name: string): Field {
@@ -82,17 +91,19 @@ export const LandingPages: CollectionConfig = {
     ],
     afterChange: [
       async ({ doc, previousDoc }) => {
-        const { revalidatePaths } = await import("../lib/revalidate");
+        const { revalidateNavigation, revalidatePaths } = await import("../lib/revalidate");
         const paths = ["/sitemap.xml", "/solutions"];
         if (doc?.slug) paths.push(`/${doc.slug}`);
         if (previousDoc?.slug && previousDoc.slug !== doc?.slug) paths.push(`/${previousDoc.slug}`);
         revalidatePaths(paths);
+        revalidateNavigation(doc, previousDoc);
       },
     ],
     afterDelete: [
       async ({ doc }) => {
-        const { revalidatePaths } = await import("../lib/revalidate");
+        const { revalidateNavigation, revalidatePaths } = await import("../lib/revalidate");
         revalidatePaths([doc?.slug ? `/${doc.slug}` : "/", "/solutions", "/sitemap.xml"]);
+        revalidateNavigation(doc);
       },
     ],
   },
@@ -111,6 +122,7 @@ export const LandingPages: CollectionConfig = {
           return "Use lowercase letters, numbers, and hyphens.";
         }
         if (RESERVED_SLUGS.has(value)) return "This slug is already used by a fixed page.";
+        if (COVERED_SLUGS[value]) return `This topic already has a page at ${COVERED_SLUGS[value]}.`;
         return true;
       },
     },

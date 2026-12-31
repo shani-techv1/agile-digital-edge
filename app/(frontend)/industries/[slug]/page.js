@@ -3,7 +3,7 @@ import Breadcrumbs from "../../../../components/seo/Breadcrumbs";
 import JsonLd from "../../../../components/seo/JsonLd";
 import RelatedLinks from "../../../../components/seo/RelatedLinks";
 import { findPublishedBySlug } from "../../../../lib/content";
-import { mediaUrl, metadataFromDoc } from "../../../../lib/seo";
+import { mediaUrl, metadataFromDoc, notFoundMetadata } from "../../../../lib/seo";
 import { breadcrumbSchema } from "../../../../lib/schema";
 import Image from "next/image";
 
@@ -12,7 +12,7 @@ export const revalidate = 60;
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const industry = await findPublishedBySlug("industries", slug);
-  if (!industry) return {};
+  if (!industry) return notFoundMetadata;
   return metadataFromDoc(industry, {
     path: `/industries/${industry.slug}`,
     fallbackTitle: `${industry.title} Ecommerce | Agile Digital Edge`,

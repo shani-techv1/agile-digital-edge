@@ -73,6 +73,7 @@ export interface Config {
     industries: Industry;
     caseStudies: CaseStudy;
     leads: Lead;
+    rescueScreenshots: RescueScreenshot;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +87,7 @@ export interface Config {
     industries: IndustriesSelect<false> | IndustriesSelect<true>;
     caseStudies: CaseStudiesSelect<false> | CaseStudiesSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
+    rescueScreenshots: RescueScreenshotsSelect<false> | RescueScreenshotsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -207,7 +209,7 @@ export interface Media {
   };
 }
 /**
- * Publishing a document creates its public URL. Leave it as a draft until the hero, problem, solution, and services or FAQs are filled in. Intended slugs: shopify-development, shopify-plus-development, shopify-website-redesign, shopify-speed-optimization, shopify-custom-development, shopify-app-development, shopify-maintenance-support, bigcommerce-development, woocommerce-development, shopify-migration, bigcommerce-migration, woocommerce-migration, shopify-development-australia, white-label-development, white-label-shopify-development, white-label-wordpress-development, agency-development-partner, hire-dedicated-developers.
+ * Publishing a document creates its public URL. Leave it as a draft until the hero, problem, solution, and services or FAQs are filled in. Intended slugs: shopify-plus-development, shopify-website-redesign, shopify-speed-optimization, shopify-custom-development, shopify-maintenance-support, shopify-migration, bigcommerce-migration, woocommerce-migration, shopify-development-australia, white-label-shopify-development, agency-development-partner.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "landingPages".
@@ -374,6 +376,10 @@ export interface CaseStudy {
   title: string;
   slug: string;
   client: string;
+  /**
+   * Shows a note that the work is real and the client name was changed for confidentiality.
+   */
+  anonymised?: boolean | null;
   logo?: (string | null) | Media;
   industry?: string | null;
   platform?: string | null;
@@ -395,6 +401,10 @@ export interface CaseStudy {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Tick only after the figures are confirmed by internal records and approved by the client. Until then, results and testimonials are hidden on the site.
+   */
+  resultsVerified?: boolean | null;
   results?:
     | {
         label: string;
@@ -510,7 +520,21 @@ export interface Lead {
   country?: string | null;
   platform?: string | null;
   requirement?: string | null;
-  source?: ('audit' | 'contact' | 'white-label' | 'cta') | null;
+  source?: ('audit' | 'contact' | 'white-label' | 'cta' | 'careers' | 'referral' | 'project-rescue') | null;
+  phone?: string | null;
+  reference?: string | null;
+  projectType?: string | null;
+  tools?: string[] | null;
+  problems?: string[] | null;
+  helpWanted?: string | null;
+  timeline?: string | null;
+  /**
+   * Set to Meeting scheduled when the booking appears in the calendar. Match it by reference or email.
+   */
+  schedulingStatus?: ('not-requested' | 'requested' | 'scheduled') | null;
+  preferredTime?: string | null;
+  timezone?: string | null;
+  screenshots?: (string | RescueScreenshot)[] | null;
   landingPath?: string | null;
   utmSource?: string | null;
   utmMedium?: string | null;
@@ -521,7 +545,20 @@ export interface Lead {
   referrer?: string | null;
   ip?: string | null;
   owner?: (string | null) | User;
-  status?: ('new' | 'contacted' | 'qualified' | 'closed') | null;
+  status?:
+    | (
+        | 'new'
+        | 'contacted'
+        | 'qualified'
+        | 'consultation-requested'
+        | 'meeting-scheduled'
+        | 'under-review'
+        | 'estimate-shared'
+        | 'in-progress'
+        | 'completed'
+        | 'closed'
+      )
+    | null;
   /**
    * Whether the notification email was sent. Lead status is separate.
    */
@@ -529,6 +566,25 @@ export interface Lead {
   crmProvider?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rescueScreenshots".
+ */
+export interface RescueScreenshot {
+  id: string;
+  reference?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -577,6 +633,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'leads';
         value: string | Lead;
+      } | null)
+    | ({
+        relationTo: 'rescueScreenshots';
+        value: string | RescueScreenshot;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -888,6 +948,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   client?: T;
+  anonymised?: T;
   logo?: T;
   industry?: T;
   platform?: T;
@@ -909,6 +970,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
         name?: T;
         id?: T;
       };
+  resultsVerified?: T;
   results?:
     | T
     | {
@@ -972,6 +1034,17 @@ export interface LeadsSelect<T extends boolean = true> {
   platform?: T;
   requirement?: T;
   source?: T;
+  phone?: T;
+  reference?: T;
+  projectType?: T;
+  tools?: T;
+  problems?: T;
+  helpWanted?: T;
+  timeline?: T;
+  schedulingStatus?: T;
+  preferredTime?: T;
+  timezone?: T;
+  screenshots?: T;
   landingPath?: T;
   utmSource?: T;
   utmMedium?: T;
@@ -987,6 +1060,24 @@ export interface LeadsSelect<T extends boolean = true> {
   crmProvider?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rescueScreenshots_select".
+ */
+export interface RescueScreenshotsSelect<T extends boolean = true> {
+  reference?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

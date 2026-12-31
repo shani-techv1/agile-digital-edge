@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { company } from "../data/company";
 
 function renderText(text) {
   const parts = text.split(/(https?:\/\/[^\s]+|hello@agiledigitaledge\.com)/g);
@@ -92,8 +93,24 @@ export default function LegalPage({ title, effectiveDate, sections }) {
               ))}
             </section>
           ))}
+          <LegalEntity />
         </div>
       </div>
     </div>
+  );
+}
+
+// Appears once the legal name and registered office are confirmed in data/company.js.
+function LegalEntity() {
+  if (!company.legalName || !company.registeredOffice) return null;
+  return (
+    <section>
+      <h2 className="text-xl md:text-2xl font-semibold text-white mb-4">Company Details</h2>
+      <p className="text-gray-300 leading-relaxed">
+        Legal name: {company.legalName}
+        <br />
+        Registered office: {company.registeredOffice}
+      </p>
+    </section>
   );
 }
