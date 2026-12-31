@@ -61,6 +61,8 @@ export default function Header({ hubs, serviceGroups }) {
         { name: "SMO Packages", href: "/smo-packages", description: "Monthly social media plans" },
       ],
     },
+    { name: "About", href: "/about" },
+    { name: "Why Agile", href: "/why-agile" },
     {
       name: "Resources",
       href: null,
@@ -74,8 +76,6 @@ export default function Header({ hubs, serviceGroups }) {
         { name: "Blog", href: "https://blog.agiledigitaledge.com", description: "Guides and articles from our team" },
       ],
     },
-    { name: "About", href: "/about" },
-    { name: "Why Agile", href: "/why-agile" },
     { name: "Work", href: "/work" },
     { name: "Contact", href: "/contact" },
   ];
