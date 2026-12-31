@@ -1,5 +1,5 @@
-"use client";
 import Link from "next/link";
+import DotArt from "./graphics/DotArt";
 import { ArrowRight, CheckCircle } from "lucide-react";
 
 const WhyChooseUs = () => {
@@ -9,7 +9,7 @@ const WhyChooseUs = () => {
                 <div className="flex flex-col md:flex-row items-center gap-16">
                     <div className="md:w-1/2">
                         <h2 className="text-3xl md:text-5xl font-bold text-white mb-6">
-                            Why Industry Leaders Choose{" "}
+                            Why Businesses Choose{" "}
                             <span className="text-gradient">Agile Digital Edge</span>
                         </h2>
                         <p className="text-gray-400 mb-8 text-lg">
@@ -19,7 +19,7 @@ const WhyChooseUs = () => {
 
                         <div className="space-y-4">
                             {[
-                                "Shopify, WordPress, and BigCommerce",
+                                "Shopify, BigCommerce, WooCommerce, and WordPress",
                                 "Direct access to developers",
                                 "Support and maintenance beyond launch",
                                 "Project-based or dedicated team",
@@ -36,11 +36,12 @@ const WhyChooseUs = () => {
                     </div>
 
                     <div className="md:w-1/2 relative">
+                        <DotArt shapes={["code", "people", "check"]} className="mx-auto mb-8 hidden h-64 w-64 lg:block" />
                         <div className="relative border-y border-white/10 py-4">
                             <div className="grid grid-cols-2 gap-x-6">
                                 {[
                                     ["Delivery", "Flexible team model"],
-                                    ["Client regions", "AU · UK · CA · US"],
+                                    ["Client regions", "US · AU · UK · CA"],
                                     ["Engagement", "Project or dedicated"],
                                     ["After launch", "Maintenance available"],
                                 ].map(([label, value]) => (

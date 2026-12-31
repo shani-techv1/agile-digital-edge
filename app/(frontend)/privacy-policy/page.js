@@ -5,7 +5,7 @@ import { buildMetadata } from "../../../lib/seo";
 export const metadata = buildMetadata({
   title: "Agile Digital Edge Privacy Policy",
   description:
-    "Privacy Policy for Agile Digital Edge — how we collect, use, and protect your personal information.",
+    "Read how Agile Digital Edge collects, uses, shares and protects personal information from website visitors and enquiry forms, and how to contact us.",
   path: "/privacy-policy",
 });
 

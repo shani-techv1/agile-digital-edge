@@ -17,17 +17,19 @@ export const Industries: CollectionConfig = {
   hooks: {
     afterChange: [
       async ({ doc, previousDoc }) => {
-        const { revalidatePaths } = await import("../lib/revalidate");
+        const { revalidateNavigation, revalidatePaths } = await import("../lib/revalidate");
         const paths = ["/industries", "/sitemap.xml"];
         if (doc?.slug) paths.push(`/industries/${doc.slug}`);
         if (previousDoc?.slug && previousDoc.slug !== doc?.slug) paths.push(`/industries/${previousDoc.slug}`);
         revalidatePaths(paths);
+        revalidateNavigation(doc, previousDoc);
       },
     ],
     afterDelete: [
       async ({ doc }) => {
-        const { revalidatePaths } = await import("../lib/revalidate");
+        const { revalidateNavigation, revalidatePaths } = await import("../lib/revalidate");
         revalidatePaths([doc?.slug ? `/industries/${doc.slug}` : "/industries", "/industries", "/sitemap.xml"]);
+        revalidateNavigation(doc);
       },
     ],
   },

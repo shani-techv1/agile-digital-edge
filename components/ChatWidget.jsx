@@ -2,13 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle, Send, X } from "lucide-react";
 import { answerQuestion, welcomeMessage } from "./chatKnowledge";
 
 let messageId = 1;
+const teaserStyle =
+  "rounded-2xl rounded-br-md border border-white/10 bg-[#0b0f19]/95 px-4 py-3 text-left text-sm text-gray-100 shadow-xl shadow-black/40 backdrop-blur-xl";
 
 export default function ChatWidget() {
+  const pathname = usePathname();
+  // The rescue pages have their own form, so the greeting stays out of the way there.
+  const teaserAllowed = !pathname.startsWith("/ai-project-rescue");
+  const offerRescue = pathname.startsWith("/services");
   const [open, setOpen] = useState(false);
   const [showTeaser, setShowTeaser] = useState(false);
   const [messages, setMessages] = useState([welcomeMessage]);
@@ -203,24 +210,26 @@ export default function ChatWidget() {
       </AnimatePresence>
 
       <div className="flex items-end justify-end gap-3">
-        {showTeaser && !open && (
+        {showTeaser && teaserAllowed && !open && (
             <motion.div
               initial={{ opacity: 0, y: 8, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               className="relative mb-1 max-w-[220px]"
             >
-              <button
-                type="button"
-                onClick={openChat}
-                className="rounded-2xl rounded-br-md border border-white/10 bg-[#0b0f19]/95 px-4 py-3 text-left text-sm text-gray-100 shadow-xl shadow-black/40 backdrop-blur-xl"
-              >
-                Hi — need help with a project?
-              </button>
+              {offerRescue ? (
+                <Link href="/ai-project-rescue" data-cta="project_rescue_cta_click" data-cta-location="chat_teaser" className={`block ${teaserStyle}`}>
+                  Stuck with your project?
+                </Link>
+              ) : (
+                <button type="button" onClick={openChat} className={teaserStyle}>
+                  Hi — need help with a project?
+                </button>
+              )}
               <button
                 type="button"
                 aria-label="Dismiss greeting"
                 onClick={() => setShowTeaser(false)}
-                className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border border-white/10 bg-[#161b27] text-gray-300"
+                className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-[#161b27] text-gray-300"
               >
                 <X size={12} />
               </button>

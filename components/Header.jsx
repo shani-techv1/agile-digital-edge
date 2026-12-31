@@ -5,34 +5,40 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { Menu, X, ChevronDown } from "lucide-react";
+import ServicesMenu, { MenuItem } from "./header/ServicesMenu";
 // import { menuProducts } from "../data/products";
 
-export default function Header() {
+export default function Header({ hubs, serviceGroups }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeMobileDropdown, setActiveMobileDropdown] = useState(null);
   const pathname = usePathname();
   const menuRef = useRef(null);
   const linksRef = useRef([]);
+  const [openMenu, setOpenMenu] = useState(null);
+  const closeTimer = useRef(null);
+
+  const showMenu = (name) => {
+    clearTimeout(closeTimer.current);
+    setOpenMenu(name);
+  };
+  const hideMenu = () => {
+    clearTimeout(closeTimer.current);
+    setOpenMenu(null);
+  };
+  // The short wait forgives a pointer that slips off the menu for a moment.
+  const hideMenuSoon = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpenMenu(null), 180);
+  };
 
   const navLinks = [
     { name: "Home", href: "/" },
     {
       name: "Services",
       href: "/services",
-      dropdown: [
-        { name: "Web Development", href: "/services/web-development" },
-        { name: "Ecommerce Development", href: "/services/ecommerce-development" },
-        { name: "Shopify App Development", href: "/services/shopify-app" },
-        { name: "UI/UX Design", href: "/services/ui-ux-design" },
-        { name: "Mobile App Development", href: "/services/mobile-app-development" },
-        { name: "SEO", href: "/services/seo" },
-        { name: "Social Media Marketing", href: "/services/social-media-marketing" },
-        { name: "Brand Strategy", href: "/services/brand-strategy" },
-        { name: "Content Creation", href: "/services/content-creation" },
-        { name: "Cloud Solutions", href: "/services/cloud-solutions" },
-        { name: "White Label Software Development", href: "/white-label-software-developer" },
-      ],
+      groups: serviceGroups,
+      dropdown: serviceGroups.flatMap((group) => group.items),
     },
     // agile@products — hidden from the top menu for now
     // {
@@ -44,25 +50,28 @@ export default function Header() {
     //     href: `/products/${product.slug}`,
     //   })),
     // },
+    { name: "AI Project Rescue", href: "/ai-project-rescue", wideOnly: true },
     {
       name: "Packages",
       href: null,
       dropdown: [
-        { name: "Web Design Packages", href: "/web-packages" },
-        { name: "SEO Packages", href: "/seo-packages" },
-        { name: "PPC Packages", href: "/ppc-packages" },
-        { name: "SMO Packages", href: "/smo-packages" },
+        { name: "Web Design Packages", href: "/web-packages", description: "Design, hosting and maintenance hours" },
+        { name: "SEO Packages", href: "/seo-packages", description: "Monthly SEO plans with listed prices" },
+        { name: "PPC Packages", href: "/ppc-packages", description: "Paid search with set monthly fees" },
+        { name: "SMO Packages", href: "/smo-packages", description: "Monthly social media plans" },
       ],
     },
     {
       name: "Resources",
       href: null,
       dropdown: [
-        { name: "Solutions", href: "/solutions" },
-        { name: "Industries", href: "/industries" },
-        { name: "Case Studies", href: "/case-studies" },
-        { name: "Free Ecommerce Audit", href: "/free-ecommerce-audit" },
-        { name: "Blogs", href: "https://blog.agiledigitaledge.com" },
+        ...(hubs?.solutions ? [{ name: "Solutions", href: "/solutions" }] : []),
+        ...(hubs?.industries ? [{ name: "Industries", href: "/industries" }] : []),
+        { name: "Case Studies", href: "/case-studies", description: "Projects we have worked on" },
+        { name: "Free Ecommerce Audit", href: "/free-ecommerce-audit", description: "Ask us to review your online store" },
+        { name: "Refer and Earn", href: "/refer-and-earn", description: "Get a reward when you send us a new client" },
+        { name: "Careers", href: "/careers", description: "Work with our team" },
+        { name: "Blog", href: "https://blog.agiledigitaledge.com", description: "Guides and articles from our team" },
       ],
     },
     { name: "About", href: "/about" },
@@ -78,6 +87,26 @@ export default function Header() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const onKey = (event) => {
+      if (event.key === "Escape") setOpenMenu(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openMenu]);
+
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (event) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -123,44 +152,65 @@ export default function Header() {
       <div className="container mx-auto px-6 flex justify-between items-center relative z-50">
         {/* Logo */}
         <Link href="/" className="text-2xl font-bold tracking-tight text-white group">
-          <Image src="/logo/LogoSize.svg" alt="Logo" width={144} height={40} className="h-auto w-[92px] md:w-36" priority />
+          <Image src="/logo/logo.webp" alt="Agile Digital Edge" width={144} height={76} className="h-auto w-[92px] md:w-36" priority />
         </Link>
 
         {/* Desktop Menu */}
-        <nav className="hidden md:flex w-max items-center gap-x-4 lg:gap-x-6 xl:gap-x-8 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+        <nav className="hidden lg:flex w-max items-center gap-x-5 xl:gap-x-8 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
           {navLinks.map((link) => (
-            <div key={link.name} className="relative group shrink-0">
+            <div
+              key={link.name}
+              className={`group shrink-0 ${link.groups ? "" : "relative"} ${link.wideOnly ? "hidden xl:block" : ""}`}
+              {...(link.dropdown && {
+                onMouseEnter: () => showMenu(link.name),
+                onMouseLeave: hideMenuSoon,
+                onFocus: (event) => {
+                  if (event.target.matches(":focus-visible")) showMenu(link.name);
+                },
+                onBlur: (event) => {
+                  if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) hideMenu();
+                },
+              })}
+            >
               {link.href ? (
                 <Link
                   href={link.href}
-                  className={`whitespace-nowrap text-sm font-medium tracking-wide hover:text-primary transition-colors duration-300 flex items-center gap-1 ${pathname === link.href || (link.href !== "/" && pathname.startsWith(`${link.href}/`)) ? "text-primary" : "text-gray-300"
+                  onClick={hideMenu}
+                  className={`relative whitespace-nowrap text-sm font-medium tracking-wide hover:text-primary transition-colors duration-300 flex items-center gap-1 ${pathname === link.href || (link.href !== "/" && pathname.startsWith(`${link.href}/`)) ? "text-primary" : "text-gray-300"
                     }`}
                 >
                   {link.name}
-                  {link.dropdown && <ChevronDown size={14} className="group-hover:rotate-180 transition-transform duration-300" />}
+                  {link.dropdown && <ChevronDown aria-hidden="true" size={14} className={`transition-transform duration-300 ${openMenu === link.name ? "rotate-180" : ""}`} />}
                   <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary to-accent-green transition-all duration-300 group-hover:w-full"></span>
                 </Link>
               ) : (
-                <span className="whitespace-nowrap text-sm font-medium tracking-wide hover:text-primary transition-colors duration-300 flex items-center gap-1 text-gray-300 cursor-pointer">
+                <button
+                  type="button"
+                  aria-expanded={openMenu === link.name}
+                  onClick={() => showMenu(link.name)}
+                  className="relative whitespace-nowrap text-sm font-medium tracking-wide hover:text-primary transition-colors duration-300 flex items-center gap-1 text-gray-300 cursor-pointer"
+                >
                   {link.name}
-                  {link.dropdown && <ChevronDown size={14} className="group-hover:rotate-180 transition-transform duration-300" />}
+                  <ChevronDown aria-hidden="true" size={14} className={`transition-transform duration-300 ${openMenu === link.name ? "rotate-180" : ""}`} />
                   <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary to-accent-green transition-all duration-300 group-hover:w-full"></span>
-                </span>
+                </button>
               )}
 
-              {/* Dropdown Menu */}
+              {/* Opens on hover, click and keyboard focus. Escape or choosing a page closes it. */}
               {link.dropdown && (
-                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-max bg-white text-gray-800 rounded-md shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform origin-top p-4 min-w-[200px] z-50">
-                  <div className={`grid gap-x-8 gap-y-2 ${link.dropdown.length > 5 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                    {link.dropdown.map((item) => (
-                      <Link
-                        key={item.name}
-                        href={item.href}
-                        className="block px-2 py-1.5 hover:text-primary text-sm font-medium hover:bg-gray-50 rounded transition-colors"
-                      >
-                        {item.name}
-                      </Link>
-                    ))}
+                <div
+                  className={`absolute top-full left-1/2 -translate-x-1/2 pt-4 z-50 transition-all duration-200 motion-reduce:transition-none ${openMenu === link.name ? "visible opacity-100" : "invisible -translate-y-1 opacity-0"} ${link.groups ? "w-[min(1040px,94vw)]" : "w-80"}`}
+                >
+                  <div className="max-h-[calc(100svh-7rem)] overflow-y-auto rounded-2xl border border-white/15 bg-neutral-950 shadow-[0_24px_70px_rgba(0,0,0,0.75)]">
+                    {link.groups ? (
+                      <ServicesMenu key={pathname} groups={link.groups} onNavigate={hideMenu} />
+                    ) : (
+                      <div className="grid gap-1 p-2">
+                        {link.dropdown.map((item) => (
+                          <MenuItem key={item.href} item={item} onNavigate={hideMenu} />
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -171,16 +221,16 @@ export default function Header() {
         {/* Let's Talk Button */}
         <Link
           href="/contact"
-          className="hidden md:inline-flex px-6 py-2 rounded-full border border-primary/50 text-primary hover:bg-primary hover:text-white transition-all duration-300 transform hover:scale-105"
+          className="hidden lg:inline-flex px-6 py-2 rounded-full border border-primary/50 text-primary hover:bg-primary hover:text-white transition-all duration-300 transform hover:scale-105"
         >
           Let&apos;s Talk
         </Link>
 
         {/* Mobile Toggle */}
         <button
-          className="md:hidden flex h-12 w-12 items-center justify-center rounded-full border border-[#384152] bg-black text-white focus:outline-none"
+          className="lg:hidden flex h-12 w-12 items-center justify-center rounded-full border border-[#384152] bg-black text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           onClick={() => setIsOpen(!isOpen)}
-          aria-label="Menu"
+          aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen}
         >
           {isOpen ? <X size={20} /> : <Menu size={20} />}
@@ -209,7 +259,9 @@ export default function Header() {
               ) : (
                 // Items with Dropdowns (can be actual links or just headers)
                 <div className="flex flex-col items-center w-full">
-                  <div
+                  <button
+                    type="button"
+                    aria-expanded={activeMobileDropdown === link.name}
                     ref={(el) => (linksRef.current[index] = el)}
                     onClick={() => toggleMobileDropdown(link.name)}
                     className="text-2xl font-bold text-white hover:text-primary transition-colors mb-2 cursor-pointer flex items-center gap-2"
@@ -218,14 +270,14 @@ export default function Header() {
                     {link.dropdown && (
                       <ChevronDown size={20} className={`transition-transform duration-300 ${activeMobileDropdown === link.name ? 'rotate-180' : ''}`} />
                     )}
-                  </div>
+                  </button>
                 </div>
               )}
 
               {/* Dropdown Items */}
               {link.dropdown && (
                 <div
-                  className={`flex flex-col space-y-3 overflow-hidden transition-all duration-300 ease-in-out ${activeMobileDropdown === link.name ? 'max-h-[500px] opacity-100 mt-2 mb-4' : 'max-h-0 opacity-0'
+                  className={`flex flex-col space-y-3 overflow-hidden transition-all duration-300 ease-in-out ${activeMobileDropdown === link.name ? 'max-h-[2400px] opacity-100 mt-2 mb-4' : 'max-h-0 opacity-0 invisible'
                     }`}
                 >
                   {/* Provide direct link to category page if category has an href */}
@@ -238,15 +290,20 @@ export default function Header() {
                       {link.overviewLabel || "Overview"}
                     </Link>
                   )}
-                  {link.dropdown.map((item) => (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      onClick={() => setIsOpen(false)}
-                      className="text-lg text-gray-400 hover:text-white transition-colors"
-                    >
-                      {item.name}
-                    </Link>
+                  {(link.groups || [{ items: link.dropdown }]).map((group) => (
+                    <div key={group.title || link.name} className="flex flex-col space-y-3">
+                      {group.title && <p className="pt-4 text-sm font-bold text-blue-300">{group.title}</p>}
+                      {group.items.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setIsOpen(false)}
+                          className="text-lg text-gray-300 hover:text-white transition-colors"
+                        >
+                          {item.name}
+                        </Link>
+                      ))}
+                    </div>
                   ))}
                 </div>
               )}

@@ -1,8 +1,8 @@
 import { buildMetadata } from "../../../lib/seo";
 
 export const metadata = buildMetadata({
-  title: 'Industries and Work | Agile Digital Edge',
-  description: 'See the industries and kinds of product work Agile Digital Edge takes on.',
+  title: 'Industries and Selected Work | Agile Digital Edge',
+  description: 'See the industries we build for and client projects in ecommerce, events and home building, including PharmmaEx, CompressionZ, Bloomingdale Homes and Usmara Coffee.',
   path: '/work',
 });
 

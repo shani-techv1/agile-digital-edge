@@ -1,0 +1,48 @@
+.window {
+  max-height: 42rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 88%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 88%, transparent);
+}
+
+/* One column is about three times as tall as three, so it needs three times as long. */
+.track {
+  animation: rise calc(var(--count) * 7.5s) linear infinite;
+}
+
+.window:hover .track,
+.window:focus-within .track,
+.paused {
+  animation-play-state: paused;
+}
+
+@media (min-width: 768px) {
+  .track {
+    animation-duration: calc(var(--count) * 3.75s);
+  }
+}
+
+@media (min-width: 1024px) {
+  .track {
+    animation-duration: calc(var(--count) * 2.5s);
+  }
+}
+
+@keyframes rise {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window {
+    overflow-y: auto;
+  }
+  .track {
+    animation: none;
+  }
+  .copy,
+  .pause {
+    display: none;
+  }
+}

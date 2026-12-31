@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cardGrid } from "../../lib/card-grid";
 
 export default function RelatedLinks({ services, caseStudies, industries, resources }) {
   const groups = [
@@ -20,9 +21,9 @@ export default function RelatedLinks({ services, caseStudies, industries, resour
       {groups.map((group) => (
         <div key={group.title} className="mt-10 first:mt-0">
           <h2 className="text-3xl font-bold">{group.title}</h2>
-          <ul className="mt-6 grid gap-4 md:grid-cols-2">
+          <ul className={`mt-6 grid gap-4 ${cardGrid(group.items.length).list}`}>
             {group.items.map((item) => (
-              <li key={item.key}>
+              <li key={item.key} className={cardGrid(group.items.length).item}>
                 <Link href={item.href} className="block rounded-2xl border border-white/10 p-5 hover:border-white/30">
                   <h3 className="text-xl font-semibold">{item.label}</h3>
                   {item.detail ? <p className="mt-2 text-neutral-400">{item.detail}</p> : null}

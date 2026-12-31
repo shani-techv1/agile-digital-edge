@@ -30,9 +30,10 @@ const DEFAULT_CONNECTIONS = [
 function latLngToXYZ(lat, lng, radius) {
     const phi = ((90 - lat) * Math.PI) / 180;
     const theta = ((lng + 180) * Math.PI) / 180;
+    // Canvas y runs downwards, so north is negative.
     return [
-        -(radius * Math.sin(phi) * Math.cos(theta)),
-        radius * Math.cos(phi),
+        radius * Math.sin(phi) * Math.cos(theta),
+        -radius * Math.cos(phi),
         radius * Math.sin(phi) * Math.sin(theta),
     ];
 }
@@ -65,7 +66,7 @@ export function InteractiveGlobe({
     markers = DEFAULT_MARKERS,
 }) {
     const canvasRef = useRef(null);
-    const rotYRef = useRef(1.0); // Show more of the northern hemisphere facing forward
+    const rotYRef = useRef(-1.0); // Start with Europe and Asia facing forward
     const rotXRef = useRef(0); // Set to 0 so the globe faces directly front instead of downwards
     const dragRef = useRef({ active: false, startX: 0, startY: 0, startRotY: 0, startRotX: 0 });
     const animRef = useRef(0);

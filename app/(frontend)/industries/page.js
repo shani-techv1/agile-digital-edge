@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Breadcrumbs from "../../../components/seo/Breadcrumbs";
+import EmptyHub from "../../../components/seo/EmptyHub";
 import JsonLd from "../../../components/seo/JsonLd";
 import { findPublished, readGlobal } from "../../../lib/content";
+import { getHubAvailability } from "../../../lib/hubs";
 import { metadataFromDoc } from "../../../lib/seo";
 import { breadcrumbSchema } from "../../../lib/schema";
 
@@ -10,17 +12,23 @@ export const revalidate = 60;
 const fallback = {
   heading: "Industries we build for",
   intro:
-    "Industry pages describe how we design, migrate, and support ecommerce for a specific market. Publish an Industry document to add one.",
+    "We design, migrate, and support ecommerce stores and websites for businesses in different industries.",
   supporting:
-    "Until an industry is published, this page stays a single introduction instead of a list of empty links.",
+    "Tell us about your market, and we will explain how we would approach your project.",
 };
 
+const starterLinks = [
+  { href: "/work", title: "Industries and selected work", description: "See the industries we serve and recent projects." },
+  { href: "/services", title: "Our services", description: "Ecommerce, Shopify apps, web development, design, and marketing." },
+];
+
 export async function generateMetadata() {
-  const global = await readGlobal("industriesHub");
+  const [global, hubs] = await Promise.all([readGlobal("industriesHub"), getHubAvailability()]);
   return metadataFromDoc(global, {
     path: "/industries",
     fallbackTitle: "Ecommerce Industries | Agile Digital Edge",
     fallbackDescription: fallback.intro,
+    noindex: !hubs.industries,
   });
 }
 
@@ -54,9 +62,7 @@ export default async function IndustriesPage() {
             ))}
           </ul>
         ) : (
-          <p className="mt-12 rounded-2xl border border-white/10 p-6 text-neutral-400">
-            Published industry pages will appear here.
-          </p>
+          <EmptyHub links={starterLinks} />
         )}
       </div>
     </article>

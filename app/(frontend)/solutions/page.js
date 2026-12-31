@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Breadcrumbs from "../../../components/seo/Breadcrumbs";
+import EmptyHub from "../../../components/seo/EmptyHub";
 import JsonLd from "../../../components/seo/JsonLd";
 import { findPublished, readGlobal } from "../../../lib/content";
+import { getHubAvailability } from "../../../lib/hubs";
 import { metadataFromDoc } from "../../../lib/seo";
 import { breadcrumbSchema } from "../../../lib/schema";
 
@@ -10,17 +12,25 @@ export const revalidate = 60;
 const fallback = {
   heading: "Ecommerce solutions",
   intro:
-    "Service, migration, and partner pages for Shopify, BigCommerce, and WooCommerce. A page is listed here after it is published from the CMS.",
+    "Development, migration, and support for Shopify, BigCommerce, and WooCommerce stores.",
   supporting:
-    "Editors add a landing page, mark it for this hub, and publish it. Incomplete drafts stay off the public site.",
+    "Choose the option closest to your project, or contact us and we will point you in the right direction.",
 };
 
+const starterLinks = [
+  { href: "/services/ecommerce-development", title: "Ecommerce development", description: "New builds, redesigns, and migrations on Shopify, BigCommerce, and WooCommerce." },
+  { href: "/services/shopify-app", title: "Shopify app development", description: "Public and custom apps, checkout extensions, and integrations." },
+  { href: "/white-label-software-developer", title: "White label development", description: "A development team for agencies, working under your brand." },
+  { href: "/free-ecommerce-audit", title: "Free ecommerce audit", description: "Tell us about your store and get a practical next step." },
+];
+
 export async function generateMetadata() {
-  const global = await readGlobal("solutionsHub");
+  const [global, hubs] = await Promise.all([readGlobal("solutionsHub"), getHubAvailability()]);
   return metadataFromDoc(global, {
     path: "/solutions",
     fallbackTitle: "Ecommerce Solutions | Agile Digital Edge",
     fallbackDescription: fallback.intro,
+    noindex: !hubs.solutions,
   });
 }
 
@@ -57,9 +67,7 @@ export default async function SolutionsPage() {
             ))}
           </ul>
         ) : (
-          <p className="mt-12 rounded-2xl border border-white/10 p-6 text-neutral-400">
-            Published solution pages will appear here. Drafts are not listed.
-          </p>
+          <EmptyHub links={starterLinks} />
         )}
       </div>
     </article>

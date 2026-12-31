@@ -1,0 +1,103 @@
+// The card beside the questions on each service page: a title, and what a visitor should send.
+const cards = {
+  "web-development": ["Ask about your website", ["Your current website, if you have one", "What visitors should be able to do", "Websites you like, and why", "A date you are working towards"]],
+  "nextjs-development": ["Ask about your Next.js project", ["Your website address, if it is live", "Where your content is managed", "The pages or features you need", "Where the site is hosted now"]],
+  "react-development": ["Ask about your React app", ["What the app does today", "The screens or features you need", "The APIs it connects to", "Whether you have a developer already"]],
+  "wordpress-development": ["Ask about your WordPress site", ["Your website address", "What you want to build or fix", "The theme or page builder in use", "Plugins you cannot do without"]],
+  "ecommerce-development": ["Ask about your online store", ["Your store address, if it is live", "Roughly how many products you sell", "The countries you deliver to", "Systems it needs to connect to"]],
+  "shopify-development": ["Ask about your Shopify store", ["Your store address", "The page or feature you have in mind", "Any apps it needs to work with", "A date you are working towards"]],
+  "shopify-app": ["Ask about your app idea", ["What the app should do", "Whether it is for one store or the App Store", "Apps you have already tried", "Other systems it should connect to"]],
+  "woocommerce-development": ["Ask about your WooCommerce store", ["Your store address", "What you want to add or fix", "Payment and delivery plugins in use", "Any problem customers report"]],
+  "bigcommerce-development": ["Ask about your BigCommerce store", ["Your store address", "The pages you want to change", "Your current theme", "Roughly how many products you sell"]],
+  "mobile-app-development": ["Ask about your app", ["What people will do in the app", "iPhone, Android or both", "Any website or system it connects to", "Sketches or designs, if you have them"]],
+  "flutter-development": ["Ask about your Flutter app", ["New app, or one already in progress", "The features you need first", "The backend or API it uses", "Whether it is in the app stores"]],
+  "react-native-development": ["Ask about your React Native app", ["New app, or one already in progress", "The React Native version, if you know it", "The features or fixes you need", "Whether you also have a web app"]],
+  "cms-migration": ["Ask about your migration", ["Your website address", "The CMS you use now", "The CMS you are considering", "Roughly how many pages you have"]],
+  "custom-cms-to-wordpress-migration": ["Ask about moving to WordPress", ["Your website address", "What your current CMS cannot do", "Whether you can reach the database", "Features that must keep working"]],
+  "website-migration-seo": ["Ask about protecting your search traffic", ["Your current website address", "What is changing: domain, design or platform", "Your planned launch date", "The pages that bring in most visitors"]],
+  "enterprise-cms-migration": ["Ask about a large migration", ["The platform you use now", "How many sites and languages you run", "The teams that edit content", "Approval or security steps we should know"]],
+  "website-maintenance": ["Ask about looking after your site", ["Your website address", "The platform it runs on", "Any problem you have now", "How often you need changes made"]],
+  "ai-automation": ["Ask about a task to automate", ["The task, step by step", "How often it is done", "The tools your team uses for it", "Where a person must check the result"]],
+  "ai-chatbot-development": ["Ask about your chatbot", ["Where the chatbot will appear", "The questions it should answer", "Where those answers are kept", "When it should hand over to a person"]],
+  "technical-seo": ["Ask about a technical SEO problem", ["Your website address", "What changed, and when", "The pages affected", "Any messages from Search Console"]],
+  "aeo-geo": ["Ask about AI search", ["Your website address", "What you sell, and to whom", "Questions your customers ask", "Competitors you see in AI answers"]],
+  "white-label-wordpress-development": ["Ask about a WordPress project", ["The type of site you need built", "The design format, such as Figma", "Your preferred theme or page builder", "The date your client expects it"]],
+  "offshore-software-development": ["Ask about working with our team", ["What you want to build", "The technology you use", "The skills you are missing", "The working hours you need us online"]],
+  "hire-dedicated-developers": ["Ask about adding a developer", ["The skills you need", "How many people, and for how long", "The working hours you need covered", "How your team plans its work"]],
+  "product-engineering": ["Ask about your product", ["What the product does", "The stage it has reached", "What is slowing you down", "The technology behind it"]],
+  "ui-ux-design": ["Ask about your design", ["Your website or app address", "Where people get stuck", "The screens you need", "Any brand guidelines you follow"]],
+  "cloud-solutions": ["Ask about your hosting", ["What you run, and where", "The problem you want to solve", "How changes are released today", "When your traffic is highest"]],
+  "social-media-marketing": ["Ask about your social media", ["Links to your profiles", "Who you want to reach", "What you have already tried", "What a good result looks like"]],
+  "content-creation": ["Ask about your content", ["Your website address", "The type of content you need", "Who will read it", "Examples of writing you like"]],
+  "brand-strategy": ["Ask about your brand", ["What your business does", "Who your customers are", "Competitors you are compared with", "What feels wrong with the brand today"]],
+  "why-agencies-trust-us": ["Ask us before you decide", ["The type of work you want to hand over", "What went wrong with past partners", "Your confidentiality needs", "Whether you want to start with a small task"]],
+  "agency-partnership-process": ["Ask about working together", ["The services your agency sells", "The work you want help with", "The project tools you use", "Who will be our main contact"]],
+  "white-label-shopify-development": ["Ask about a client's store", ["The type of Shopify work", "Theme design or brief, if ready", "Apps the store relies on", "The launch date you agreed"]],
+  "white-label-seo": ["Ask about SEO for your clients", ["How many clients you want to cover", "The industries they work in", "What you want us to handle", "How you report to clients now"]],
+  "angular-development": ["Ask about your Angular app", ["The Angular version in use", "What you want to add or upgrade", "The backend it connects to", "Whether you have automated tests"]],
+  "dotnet-development": ["Ask about your .NET project", ["The .NET version in use", "What the system does", "The database behind it", "Where it is hosted"]],
+  "php-laravel-development": ["Ask about your PHP project", ["The PHP or Laravel version in use", "What you want to build or fix", "Where it is hosted", "Whether the code is in Git"]],
+  "wix-development": ["Ask about your Wix site", ["Your Wix site address", "What you want to add or change", "The Wix apps you use", "Whether you sell or take bookings on it"]],
+  "shopify-plus-development": ["Ask about Shopify Plus", ["Your store address and current plan", "Checkout changes you need", "Whether you sell to other businesses", "Stores or countries you want to add"]],
+  "headless-commerce-development": ["Ask if headless suits you", ["Your store address and platform", "What your theme cannot do", "Who edits your content", "Whether you have developers in-house"]],
+  "ecommerce-migration": ["Ask about moving your store", ["Your store address and platform", "The platform you want to move to", "How many products and customers you have", "Your quietest sales period"]],
+  "ios-app-development": ["Ask about your iPhone app", ["What people will do in the app", "Whether you need an iPad version", "Any system it must connect to", "Whether you have an Apple developer account"]],
+  "android-app-development": ["Ask about your Android app", ["What people will do in the app", "The phones or tablets you must support", "Any system it must connect to", "Whether you have a Google Play account"]],
+  "progressive-web-apps": ["Ask about a web app", ["Your website address", "What people should do on their phones", "What must work without internet", "Whether you need notifications"]],
+  "mobile-app-maintenance": ["Ask about your existing app", ["The app store link", "The problem, or the change you need", "What the app was built with", "Whether you have the source code"]],
+  "wix-to-wordpress-migration": ["Ask about leaving Wix", ["Your Wix site address", "Roughly how many pages and posts you have", "Whether you sell or take bookings", "Whether you want to keep the design"]],
+  "website-speed-optimization": ["Ask about a slow website", ["Your website address", "The pages that feel slowest", "Whether it is worse on phones", "Anything added just before it slowed down"]],
+  "ai-agent-development": ["Ask about an AI agent", ["The job the agent should do", "The systems it needs to use", "Actions a person must approve", "How you handle this work today"]],
+  "ai-integration": ["Ask about adding AI to your product", ["What your product does", "The AI feature you have in mind", "The data it would use", "Privacy rules you must follow"]],
+  "ai-document-processing": ["Ask about your documents", ["The type of documents", "Roughly how many you handle each month", "The details you need from them", "Where those details should go"]],
+  "workflow-automation-n8n-zapier-make": ["Ask about your workflow", ["What should start the workflow", "What should happen next", "The apps involved", "Whether you use n8n, Zapier or Make already"]],
+  "crm-integration-automation": ["Ask about your CRM", ["The CRM you use", "The systems it should connect to", "Details your team types in twice", "What should happen to a new enquiry"]],
+  "ecommerce-seo": ["Ask about your store's SEO", ["Your store address", "The categories that matter most", "The countries you sell to", "Any recent change to the store"]],
+  "local-seo": ["Ask about local search", ["Your website address", "The towns or areas you serve", "Your Google Business Profile link", "The services you most want to be found for"]],
+  "google-ads-management": ["Ask about your Google Ads", ["Your website address", "What you want to advertise", "The locations you want to reach", "What has worked or failed before"]],
+  "conversion-rate-optimization": ["Ask about your conversion rate", ["The page or funnel address", "The action visitors should take", "Roughly how many visits it gets", "Changes you have already tried"]],
+  "website-redesign": ["Ask about your redesign", ["Your website address", "What you dislike about it now", "Pages that must stay", "Websites you like, and why"]],
+  "landing-page-design": ["Ask about your landing page", ["What you are offering", "Where visitors will come from", "The one action they should take", "The date the campaign starts"]],
+  "logo-brand-identity-design": ["Ask about your logo", ["Your business name and what it does", "Where the logo will be used", "Logos you like, and why", "Anything from the old logo to keep"]],
+  "mobile-app-design": ["Ask about your app design", ["What the app is for", "The main things people do in it", "Apps you like using", "Who will build it"]],
+  "figma-to-website": ["Ask about your Figma file", ["How many page designs you have", "The platform you want it built on", "Whether phone layouts are included", "A view-only link, if you can share it"]],
+  "email-marketing": ["Ask about your email marketing", ["The email tool you use", "Roughly how many subscribers you have", "The emails you send now", "What you want people to do"]],
+  "social-media-management": ["Ask about managing your profiles", ["Links to your profiles", "How often you want to post", "Who approves posts", "Photos or videos you already have"]],
+  "ugc-content": ["Ask about UGC for your product", ["A link to the product", "Where the videos will be used", "The type of person who buys it", "Whether you can send samples"]],
+  "instagram-reels-short-video": ["Ask about your Reels", ["A link to your profile", "What you want to show", "Whether you can film at your location", "Reels you like, and why"]],
+  "influencer-marketing": ["Ask about working with influencers", ["What you want to promote", "The people you want to reach", "The locations that matter", "Influencers you already have in mind"]],
+  "grow-social-media-followers": ["Ask about growing your following", ["Links to your profiles", "Who you want to follow you", "How often you post now", "Posts that did well before"]],
+  "meta-ads-management": ["Ask about your Meta ads", ["What you want to advertise", "The locations you want to reach", "Photos or videos you already have", "What has worked or failed before"]],
+  "linkedin-marketing": ["Ask about your LinkedIn", ["Links to your page and profile", "The job roles you want to reach", "Who will be the voice of the company", "What you post now"]],
+  seo: ["Ask about your SEO", ["Your website address", "What you sell, and where", "Searches you want to appear in", "SEO work done before"]],
+  "white-label-software-developer": ["Ask about a partnership", ["The services your agency sells", "The work you want to hand over", "The technology you use", "When you would like to start"]],
+};
+
+const caseStudies = ["Our case studies", "/case-studies"];
+const audit = ["Free ecommerce audit", "/free-ecommerce-audit"];
+const agency = ["White label development", "/white-label-software-developer"];
+const services = ["All services", "/services"];
+
+const linksByGroup = {
+  Ecommerce: [audit, caseStudies, ["Our work", "/work"]],
+  "Agency partnerships": [["Why agencies trust us", "/services/why-agencies-trust-us"], ["How our partnership works", "/services/agency-partnership-process"], caseStudies],
+  "AI and automation": [["AI Project Rescue", "/ai-project-rescue"], services, caseStudies],
+  "Digital marketing": [["SEO packages", "/seo-packages"], ["PPC packages", "/ppc-packages"], caseStudies],
+  "Social media": [["Social media packages", "/smo-packages"], ["PPC packages", "/ppc-packages"], services],
+  "Web development": [["Website packages", "/web-packages"], caseStudies, agency],
+  "Design and content": [["Website packages", "/web-packages"], caseStudies, services],
+};
+
+export function helpCardFor(slug, group) {
+  const card = cards[slug];
+  if (!card) return null;
+  const links = (linksByGroup[group] || [caseStudies, services, agency]).filter(([, href]) => href !== `/services/${slug}`);
+  return {
+    title: card[0],
+    text: "Tell us what you need. It helps to include:",
+    include: card[1],
+    label: "Send Your Question",
+    note: "Please do not send passwords or API keys.",
+    links,
+  };
+}

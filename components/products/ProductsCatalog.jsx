@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AskPanel from "../graphics/AskPanel";
 import { products, typeLabel } from "../../data/products";
 
 export default function ProductsCatalog() {
@@ -45,6 +46,10 @@ export default function ProductsCatalog() {
               </Link>
             );
           })}
+          {/* Fills the space at the end of the last row on wide screens. */}
+          <div className="hidden items-center justify-center lg:flex">
+            <AskPanel title="Have a product idea of your own?" label="Tell Us About It" shapes={["spark", "code", "phone"]} location="products" className="w-64" />
+          </div>
         </section>
 
         <section className="cta">

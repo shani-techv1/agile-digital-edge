@@ -1,3 +1,4 @@
+import { company } from "../data/company";
 const contactLinks = [{ label: "Contact us", href: "/contact" }];
 
 const replies = {
@@ -7,7 +8,7 @@ const replies = {
     suggestions: ["Our services", "Pricing packages", "Contact the team"],
   },
   services: {
-    text: "We design and build digital products for growing brands. The main services are web development, ecommerce, Shopify apps, UI/UX, mobile apps, SEO, social media, brand strategy, content, and cloud.",
+    text: "The main services are web development, mobile apps, ecommerce, AI automation, CMS migration, website maintenance, SEO, and social media. Agencies can also use us as a white-label team.",
     links: contactLinks,
     suggestions: ["Web development", "SEO", "Shopify apps"],
   },
@@ -17,7 +18,7 @@ const replies = {
     suggestions: ["Pricing packages", "Ecommerce", "Start a project"],
   },
   ecommerce: {
-    text: "We build Shopify stores, custom ecommerce, and Shopify apps — themes, checkout, payments, and private or public App Store apps.",
+    text: "We build Shopify, BigCommerce, and WooCommerce stores, plus Shopify apps — themes, checkout, payments, and private or public App Store apps.",
     links: contactLinks,
     suggestions: ["Web packages", "Contact the team"],
   },
@@ -27,7 +28,7 @@ const replies = {
     suggestions: ["UI/UX design", "Start a project"],
   },
   design: {
-    text: "UI/UX covers research, wireframes, Figma prototypes, and interfaces that convert. Brand strategy covers logo, visual identity, and guidelines.",
+    text: "UI/UX covers research, wireframes, Figma prototypes, and clear, accessible interfaces. Brand strategy covers logo, visual identity, and guidelines.",
     links: contactLinks,
     suggestions: ["Web development", "See our work"],
   },
@@ -47,17 +48,17 @@ const replies = {
     suggestions: ["SEO packages", "Content creation"],
   },
   content: {
-    text: "Content creation includes copywriting, SEO content, and video that turns visitors into customers.",
+    text: "Content creation includes copywriting, SEO content, and video planned around your audience.",
     links: contactLinks,
     suggestions: ["SEO packages", "Brand strategy"],
   },
   cloud: {
-    text: "Cloud work covers AWS, Azure, Google Cloud, and DevOps so the product stays fast and scalable as you grow.",
+    text: "Cloud work covers AWS, Azure, Google Cloud, and DevOps including setup, migration, and ongoing management.",
     links: contactLinks,
     suggestions: ["Web development", "Start a project"],
   },
   whiteLabel: {
-    text: "Agencies can white-label our team for web, mobile, Shopify, and AI work. We work under NDA and can appear as your team on client calls.",
+    text: "Agencies can white-label our team for web, mobile, Shopify, and AI work. We can sign an NDA, and the work is delivered under your brand.",
     links: contactLinks,
     suggestions: ["Contact the team", "Our services"],
   },
@@ -67,17 +68,17 @@ const replies = {
     suggestions: ["Web development", "Contact the team"],
   },
   contact: {
-    text: "Email hello@agiledigitaledge.com, call +1 (561) 327-7682, or send a note on the contact page. Studios:5 Penn Plaza, New York, NY 10001, US.",
+    text: `Email ${company.email}, call ${company.phoneDisplay}, or send a note on the contact page. We are based in ${company.addressDisplay}.`,
     links: contactLinks,
     suggestions: ["Pricing packages", "Our services"],
   },
   about: {
-    text: "Agile Digital Edge is a digital agency building websites, products, and growth programs. The team has 5+ years, 150+ projects, and 100+ clients, with a focus on strategy, design, and engineering.",
+    text: "Agile Digital Edge is a software development and digital marketing company. We work directly with businesses and as a white-label team for agencies.",
     links: contactLinks,
     suggestions: ["See our work", "Our services"],
   },
   work: {
-    text: "Selected projects live on the Work page, and longer client stories are under Success Stories.",
+    text: "Selected projects live on the Work page, and longer write-ups are under Case Studies.",
     links: contactLinks,
     suggestions: ["Start a project", "Our services"],
   },
@@ -91,6 +92,26 @@ const replies = {
     links: contactLinks,
     suggestions: ["SEO packages", "Our services"],
   },
+  migration: {
+    text: "We move websites from custom and legacy CMS platforms, including to WordPress. That covers content, URLs, redirects, forms, testing, and checks after launch. Send your current site address and CMS to get started.",
+    links: contactLinks,
+    suggestions: ["Website maintenance", "SEO", "Contact the team"],
+  },
+  ai: {
+    text: "We build AI chatbots and automate repetitive tasks such as sorting enquiries, reading documents, and preparing reports. A person can approve anything important.",
+    links: contactLinks,
+    suggestions: ["Start a project", "Our services"],
+  },
+  rescue: {
+    text: "Yes, we can help with that. We review, repair and finish websites, apps, stores and automations started with AI tools. Tell us what is happening in your own words, and no technical knowledge is needed.",
+    links: [{ label: "Explain your problem", href: "/ai-project-rescue#explain" }],
+    suggestions: ["Website maintenance", "Contact the team"],
+  },
+  maintenance: {
+    text: "We maintain WordPress, WooCommerce, Shopify, and custom websites, including ones built by someone else. Support hours and response times are agreed in writing.",
+    links: contactLinks,
+    suggestions: ["Pricing packages", "Contact the team"],
+  },
   fallback: {
     text: "I can answer questions about services, packages, the studio, and how to get in touch. If you need a custom quote, the team replies from the contact page.",
     links: contactLinks,
@@ -99,6 +120,12 @@ const replies = {
 };
 
 const rules = [
+  {
+    id: "rescue",
+    test: (q) =>
+      /\b(lovable|bolt(\.new)?|replit|cursor|claude|chatgpt|copilot|windsurf|gemini|v0|vibe|bubble|flutterflow|supabase|n8n|zapier)\b/.test(q) ||
+      /\b(stuck|unfinished|rescue|not working|broken|ai[- ](built|generated|made))\b/.test(q),
+  },
   {
     id: "greeting",
     test: (q) =>
@@ -124,6 +151,9 @@ const rules = [
     id: "whiteLabel",
     test: (q) => /\b(white[\s-]?label|partner agency|reseller|nda)\b/.test(q),
   },
+  { id: "migration", test: (q) => /\b(migrat\w*|replatform\w*|cms)\b/.test(q) },
+  { id: "maintenance", test: (q) => /\b(maintenance|maintain|website support)\b/.test(q) },
+  { id: "ai", test: (q) => /\b(ai|chatbot|chat bot|automation|automate)\b/.test(q) },
   {
     id: "ecommerce",
     test: (q) =>

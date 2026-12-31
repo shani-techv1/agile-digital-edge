@@ -48,6 +48,13 @@ export const CaseStudies: CollectionConfig = {
           : "Use lowercase letters, numbers, and hyphens.",
     },
     { name: "client", type: "text", required: true },
+    {
+      name: "anonymised",
+      type: "checkbox",
+      label: "Client name changed",
+      defaultValue: false,
+      admin: { description: "Shows a note that the work is real and the client name was changed for confidentiality." },
+    },
     { name: "logo", type: "upload", relationTo: "media" },
     { name: "industry", type: "text" },
     { name: "platform", type: "text" },
@@ -68,6 +75,16 @@ export const CaseStudies: CollectionConfig = {
       name: "integrations",
       type: "array",
       fields: [{ name: "name", type: "text", required: true }],
+    },
+    {
+      name: "resultsVerified",
+      type: "checkbox",
+      label: "Results verified",
+      defaultValue: false,
+      admin: {
+        description:
+          "Tick only after the figures are confirmed by internal records and approved by the client. Until then, results and testimonials are hidden on the site.",
+      },
     },
     {
       name: "results",

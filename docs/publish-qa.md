@@ -32,3 +32,23 @@ The script checks HTTP 200, one `h1`, title, meta description, canonical, Open G
 - [ ] `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set in production so events fire
 - [ ] A test submit records `audit_request` or `contact_submission`, and phone, email, and WhatsApp clicks record when those links exist
 - [ ] Submit `https://agiledigitaledge.com/sitemap.xml` in Google Search Console after deploy
+
+## Before publishing case studies, hubs, or company details
+
+- [ ] **Results verified** is ticked only when every figure and quote has a source. Unticked entries hide their results and testimonial.
+- [ ] `/solutions` and `/industries` stay out of the navigation and sitemap, and are `noindex`, until the first page in that section is published. Check that the link appears after the first publish.
+- [ ] Phone, email, address, social profiles, legal name, and registered office are correct in `data/company.js`.
+
+## Blog navigation
+
+The blog is a separate WordPress site. Set its menu to match the main site:
+
+| Label | Link |
+| --- | --- |
+| Services | `https://agiledigitaledge.com/services` |
+| Case Studies (replaces Success Stories) | `https://agiledigitaledge.com/case-studies` |
+| Why Agile | `https://agiledigitaledge.com/why-agile` |
+| Free Ecommerce Audit | `https://agiledigitaledge.com/free-ecommerce-audit` |
+| Contact | `https://agiledigitaledge.com/contact` |
+
+Add Solutions and Industries only after those sections have published pages.

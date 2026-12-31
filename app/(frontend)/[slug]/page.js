@@ -1,14 +1,14 @@
 import { notFound } from "next/navigation";
 import ServicePage from "../../../components/landing/ServicePage";
 import { findPublishedBySlug } from "../../../lib/content";
-import { metadataFromDoc } from "../../../lib/seo";
+import { metadataFromDoc, notFoundMetadata } from "../../../lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const page = await findPublishedBySlug("landingPages", slug);
-  if (!page) return {};
+  if (!page) return notFoundMetadata;
   return metadataFromDoc(page, {
     path: `/${page.slug}`,
     fallbackTitle: `${page.title} | Agile Digital Edge`,

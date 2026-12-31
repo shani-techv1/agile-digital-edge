@@ -1,14 +1,10 @@
-"use client";
-
 import Link from "next/link";
-import { track } from "../../lib/analytics";
 
 const VARIANTS = {
-  audit: { label: "Get a Free Ecommerce Audit", href: "/free-ecommerce-audit" },
-  consult: { label: "Book a Consultation", href: "/contact", event: "book_a_call" },
-  partner: { label: "Become an Agency Partner", href: "/white-label-software-developer" },
-  migration: { label: "Get a Free Migration Assessment", href: "/free-ecommerce-audit?intent=migration" },
-  shopify: { label: "Talk to a Shopify Developer", href: "/contact?topic=shopify" },
+  consult: { label: "Discuss Your Project", href: "/contact", event: "book_consultation_click" },
+  audit: { label: "Get a Free Ecommerce Audit", href: "/free-ecommerce-audit", event: "service_cta_click" },
+  partner: { label: "Become an Agency Partner", href: "/white-label-software-developer", event: "service_cta_click" },
+  migration: { label: "Request a Migration Assessment", href: "/contact#service=cms-migration", event: "request_quote_click" },
 };
 
 export function CtaLink({ variant, className = "" }) {
@@ -17,10 +13,11 @@ export function CtaLink({ variant, className = "" }) {
   return (
     <Link
       href={item.href}
-      onClick={() => {
-        if (item.event) track(item.event, { link_url: item.href, cta: item.label });
-      }}
-      className={`inline-flex rounded-full bg-white px-6 py-3 text-center font-semibold text-black transition hover:bg-neutral-100 ${className}`}
+      data-cta={item.event}
+      data-cta-location="next_step"
+      className={`inline-flex rounded-full px-6 py-3 text-center font-semibold transition ${
+        variant === "consult" ? "bg-white text-black hover:bg-neutral-100" : "border border-white/20 text-white hover:border-white"
+      } ${className}`}
     >
       {item.label}
     </Link>
